@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "Typst 驱动的 AI 演示文稿",
+    "theme": "default",
+    "colors": {"fg": "#1a1a1a", "bg": "#ffffff"}
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "nodes": [
+        {"type": "cover", "id": "s1.cover",
+         "title": "Typst 驱动的 AI 演示文稿",
+         "subtitle": "从资料到可编辑 PPTX",
+         "authors": ["张三", "李四"], "date": "2026-12-11"}
+      ]
+    },
+    {
+      "id": "s2",
+      "nodes": [
+        {"type": "section", "id": "s2.sec", "index": "01", "title": "问题与思路"},
+        {"type": "card-grid", "id": "s2.cards", "columns": 3, "items": [
+          {"title": "中间态可读", "body": "DSL 而非像素"},
+          {"title": "局部可改", "body": "只动一行"},
+          {"title": "可验证", "body": "8 类确定性检查"}
+        ]}
+      ]
+    },
+    {
+      "id": "s3",
+      "nodes": [
+        {"type": "formula-box", "id": "s3.f1",
+         "latex": "sum_(i=1)^n i^2 = (n(n+1)(2n+1))/6", "caption": "平方和公式"},
+        {"type": "table", "id": "s3.t1",
+         "header": ["指标", "目标"], "rows": [["编译成功率", "≥95%"], ["保真度偏差", "≤2pt"]]}
+      ]
+    },
+    {
+      "id": "s4",
+      "nodes": [
+        {"type": "section", "id": "s4.sec", "index": "02", "title": "本方案的工具链实现"},
+        {"type": "card-grid", "id": "s4.cards", "columns": 3, "items": [
+          {"title": "DSL", "body": "Pydantic 强类型中间态，页码-锚点-行号三重索引"},
+          {"title": "Typst", "body": "comp() 包装器 + context/layout 取回每个组件的真实几何"},
+          {"title": "检查", "body": "溢出/越界/重叠/密度/对比度，8 类纯确定性规则，零 token"},
+          {"title": "预览", "body": "typst-pack 编译为 PNG/SVG，失败降级服务端渲染"},
+          {"title": "导出", "body": "PDF 文本算子 + 原生 pptx API，文本框真可编辑"},
+          {"title": "协同", "body": "Y.Doc + 结构化路径锚，避免纯偏移量锚点漂移"}
+        ]}
+      ]
+    }
+  ]
+}
