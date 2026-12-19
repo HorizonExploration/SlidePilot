@@ -1,0 +1,117 @@
+{
+  "sources": [
+    {
+      "sourceId": "lab",
+      "text": "校园图书检索模拟实验。单用户依次执行相同的100次检索，优化前后平均耗时分别为80毫秒、50毫秒，平均缩短30毫秒，降幅37.5%。两组均有92次命中目标，准确率均为92%。尚未测试并发访问。"
+    }
+  ],
+  "slides": [
+    {
+      "slideId": "s1",
+      "title": "校园图书检索性能评估",
+      "sourceIds": [
+        "lab"
+      ],
+      "blocks": [
+        {
+          "blockId": "s1-b1",
+          "emphasis": false,
+          "type": "slide-cover",
+          "subtitle": "单用户模拟实验的响应时间与准确率"
+        }
+      ]
+    },
+    {
+      "slideId": "s2",
+      "title": "平均检索耗时从80毫秒降至50毫秒",
+      "sourceIds": [
+        "lab"
+      ],
+      "blocks": [
+        {
+          "blockId": "s2-b1",
+          "emphasis": false,
+          "type": "chart",
+          "metric": "平均检索耗时",
+          "unit": "毫秒",
+          "labels": [
+            "优化前",
+            "优化后"
+          ],
+          "values": [
+            80,
+            50
+          ],
+          "kind": "bar"
+        },
+        {
+          "blockId": "s2-b2",
+          "emphasis": false,
+          "type": "text",
+          "body": "每次检索平均缩短30毫秒，耗时下降37.5%。"
+        }
+      ]
+    },
+    {
+      "slideId": "s3",
+      "title": "两组检索的准确率均为92%",
+      "sourceIds": [
+        "lab"
+      ],
+      "blocks": [
+        {
+          "blockId": "s3-b1",
+          "emphasis": false,
+          "type": "table",
+          "headers": [
+            "指标",
+            "优化前",
+            "优化后"
+          ],
+          "rows": [
+            [
+              "查询次数",
+              "100",
+              "100"
+            ],
+            [
+              "命中目标次数",
+              "92",
+              "92"
+            ],
+            [
+              "准确率",
+              "92%",
+              "92%"
+            ]
+          ]
+        },
+        {
+          "blockId": "s3-b2",
+          "emphasis": false,
+          "type": "text",
+          "body": "两组命中总数相同。要判断出错的是否为同一批查询，还需逐条核对。"
+        }
+      ]
+    },
+    {
+      "slideId": "s4",
+      "title": "并发访问下的表现仍待验证",
+      "sourceIds": [
+        "lab"
+      ],
+      "blocks": [
+        {
+          "blockId": "s4-b1",
+          "emphasis": false,
+          "type": "list",
+          "items": [
+            "让多名用户同时检索，复用相同的查询集合。",
+            "分别记录平均耗时和等待最久的请求。",
+            "逐条比较结果，检查加速后是否出现新的错误。"
+          ]
+        }
+      ]
+    }
+  ]
+}

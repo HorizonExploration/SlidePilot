@@ -1,0 +1,92 @@
+% !TeX program = xelatex
+% UTF-8。使用 XeLaTeX 编译。所有插图均由 TikZ 绘制，无外部图片依赖。
+% 默认使用 TeX Live 随附的 Fandol 字体。
+\documentclass[UTF8,fontset=fandol,a4paper,zihao=-4]{ctexart}
+\usepackage[left=19mm,right=19mm,top=21mm,bottom=20mm,headheight=23pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{tikz,tabularx,booktabs,fancyhdr}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={SlidePilot Agent 整体架构设计},pdfsubject={总体架构与模块分工}}
+\setlength\parindent{0pt}
+\setlength\parskip{0pt}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small SlidePilot\quad 多端协同演示文稿助手}
+\fancyhead[R]{\small Agent 架构设计方案}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\pageheading}[1]{\pdfbookmark[1]{#1}{architecture}%
+  {\centering\fontsize{19}{26}\selectfont\heiti\bfseries #1\par}\vspace{4mm}}
+\newcommand{\topic}[1]{\par{\heiti\bfseries\fontsize{13}{18}\selectfont #1\par}\vspace{2mm}}
+\newcommand{\noteitem}[2]{\par\noindent\hangindent=20mm\hangafter=1%
+  \makebox[20mm][l]{\textbf{#1}}#2\par}
+\tikzset{
+  every node/.style={font=\fontsize{9.5}{12.5}\selectfont,inner sep=0pt,align=center},
+  box/.style={draw,line width=.5pt,minimum height=12mm,outer sep=0pt},
+  conn/.style={draw,line width=.5pt},
+  flow/.style={conn,-{Stealth[length=1.8mm,width=1.45mm]}},
+  both/.style={conn,{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}},
+  hint/.style={font=\fontsize{8.5}{10}\selectfont}
+}
+\begin{document}
+\fontsize{10.8}{17}\selectfont
+\pageheading{SlidePilot Agent 总体架构}
+SlidePilot 采用单 Agent 编排器、专业功能模块、工具调用与状态机。主控根据用户意图选择生成、编辑或审查流程，统一管理上下文和任务状态。各模块按需调用模型，共用一套排版与版本服务。
+\par\vspace{5mm}
+\topic{从用户输入到可编辑的演示文稿}
+% 架构图：主控分派任务，各模块通过工具层读取和提交数据。
+\begin{tikzpicture}[x=1mm,y=-1mm]
+  \node[box,minimum width=41mm] (input) at (20.6,7) {\bfseries 多端输入\\文字、语音、圈选、资料};
+  \node[box,minimum width=72mm] (ctrl) at (86,7) {\bfseries Orchestrator\quad 主控编排器\\意图识别、任务路由与状态管理};
+  \node[box,minimum width=41mm] (mem) at (151.4,7) {\bfseries Memory\quad 记忆\\项目上下文与历史记录};
+  \draw[flow] (input)--(ctrl);
+  \draw[both] (ctrl)--(mem);
+  \node[box,minimum width=36mm] (plan) at (18.1,32) {\bfseries Planner\\大纲规划};
+  \node[box,minimum width=36mm] (gen) at (62,32) {\bfseries Generator\\页面生成};
+  \node[box,minimum width=36mm] (edit) at (106,32) {\bfseries Editor\\局部编辑};
+  \node[box,minimum width=40mm] (rev) at (151.9,32) {\bfseries Reviewer\\质量审查};
+  \draw[conn] (86,13)--(86,18);
+  \draw[flow] (86,18)-|(plan.north);
+  \draw[flow] (plan)--(gen);
+  \draw[flow] (86,18)-|(edit.north);
+  \draw[flow] (86,18)-|(rev.north);
+  \node[hint,anchor=west] at (20,22) {生成整稿};
+  \node[hint,anchor=west] at (108,22) {修改选区};
+  \node[hint,anchor=west] at (153.5,22) {检查草稿};
+  \draw[line width=.5pt] (.1,46) rectangle (171.9,64);
+  \node at (18,55) {\bfseries 工具调用层\\[-.2mm]\footnotesize Tool Calling};
+  \draw[line width=.4pt] (36,46)--(36,64);
+  \foreach \x/\a/\b in {52/素材检索/来源片段,85/Typst 排版/组件源码,118/编译渲染/预览与诊断,151/版本管理/快照与撤销}{
+    \node at (\x,55) {\bfseries \a\\[-.2mm]\footnotesize \b};}
+  \foreach \id in {plan,gen,edit,rev} {\draw[both] (\id.south)--(\id.south |- 0,46);}
+  \node[box,minimum width=42mm] (qa) at (21.1,80) {\bfseries 审查通过};
+  \node[box,minimum width=36mm] (view) at (68,80) {预览与确认};
+  \node[box,minimum width=32mm] (save) at (110,80) {保存新版本};
+  \node[box,minimum width=38mm] (export) at (152.9,80) {\bfseries 导出可编辑 PPTX};
+  \draw[flow] (21.1,64)--(qa.north);
+  \draw[flow] (qa)--(view);
+  \draw[flow] (view)--(save);
+  \draw[flow] (save)--(export);
+  \node[hint,anchor=west] at (24,69) {编排器根据检查结果决定下一步，未通过时进入修复或停止流程。};
+\end{tikzpicture}
+\par\vspace{5mm}
+\topic{六个模块如何分工}
+{\fontsize{10}{14}\selectfont
+\renewcommand{\arraystretch}{1.47}
+\setlength{\tabcolsep}{2mm}
+\begin{tabularx}{\linewidth}{@{} >{\bfseries}lX p{39mm}@{}}
+\toprule
+\textbf{模块} & \textbf{核心职责} & \textbf{主要输出}\\
+\midrule
+Orchestrator 主控 & 识别意图，选择执行路径，管理工具调用与重试次数。 & 任务状态与执行结果\\
+Planner 规划 & 从学习资料中整理观点，安排页序并关联原始证据。 & 逐页大纲与来源索引\\
+Generator 生成 & 根据大纲和模板选择组件，填入标题、正文与图表。 & 页面结构与组件参数\\
+Editor 编辑 & 结合选区和指令，提出限定在目标组件内的修改。 & 局部操作列表\\
+Reviewer 审查 & 核对内容与来源，检查编译错误、遮挡、越界和误改。 & 问题位置与修复建议\\
+Memory 记忆 & 按项目和版本整理素材引用、历史操作与用户偏好。 & 当前任务所需上下文\\
+\bottomrule
+\end{tabularx}\par}
+\vfill
+\noteitem{生成整稿}{规划器先根据资料整理大纲，用户可调整页序。生成器逐页填充内容，审查器核对来源、页数和版式。缺失的实验数据标记为待补充。}
+\vspace{2mm}
+\noteitem{局部编辑}{编辑器只接收选中的组件以及只读的相邻内容。主控跳过整稿规划，直接检查修改后的草稿，减少重复生成和无关页面的改动。}
+\end{document}

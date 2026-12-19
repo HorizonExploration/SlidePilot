@@ -1,0 +1,47 @@
+{
+  "project": {
+    "projectId": "demo",
+    "revision": 12,
+    "deck": {
+      "sources": [
+        { "sourceId": "lab", "text": "检索实验共100次，原耗时80毫秒，优化后50毫秒，准确率92%。" }
+      ],
+      "slides": [
+        {
+          "slideId": "s1", "title": "检索实验", "sourceIds": ["lab"],
+          "blocks": [
+            { "blockId": "cover", "type": "slide-cover", "subtitle": "实验室组会", "emphasis": false }
+          ]
+        },
+        {
+          "slideId": "s2", "title": "实验结果", "sourceIds": ["lab"],
+          "blocks": [
+            {
+              "blockId": "timing", "type": "table", "emphasis": false,
+              "headers": ["优化前", "优化后"], "rows": [["80毫秒", "50毫秒"]]
+            },
+            {
+              "blockId": "results", "type": "card-grid", "columns": 1, "emphasis": false,
+              "items": [
+                { "title": "样本量", "body": "100次" },
+                { "title": "准确率", "body": "92%" },
+                { "title": "耗时", "body": "50毫秒" }
+              ]
+            }
+          ]
+        },
+        {
+          "slideId": "s3", "title": "小结", "sourceIds": ["lab"],
+          "blocks": [
+            { "blockId": "summary", "type": "slide-two-col", "left": "原耗时80毫秒", "right": "优化后50毫秒", "emphasis": false }
+          ]
+        }
+      ]
+    }
+  },
+  "request": {
+    "projectId": "demo", "requestId": "req-17", "baseRevision": 12,
+    "mode": "edit", "slideId": "s2", "targetIds": ["results"],
+    "instruction": "把这三张卡片改成三列，原文和数据别动"
+  }
+}
