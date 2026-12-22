@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import JSZip from 'jszip'
-import { ChatSession, requestedCount } from '../src/chat.ts'
+import { ChatSession } from '../src/chat.ts'
 import { searchPapers } from '../src/research.ts'
 import { AgentError, type PagePlan } from '../src/protocol.ts'
 import type { Model, ModelCall } from '../src/model.ts'
@@ -22,9 +22,24 @@ async function setup(t:TestContext, custom?:(call:ModelCall)=>unknown){
     calls.push(call)
     const result=custom?.(call)
     if(result!==undefined) return result
-    const input=call.input as {topic?:string,pageCount:number,sources:{sourceId:string}[],page:PagePlan}
+    const input=call.input as {topic?:string,instruction:string,change?:string,line:string,focus?:number,sources:{sourceId:string}[],page:PagePlan}
     if(input.topic) return {query:'information retrieval'}
-    if(call.stage==='plan') return {pages:Array.from({length:input.pageCount},(_,i)=>({
+    if(call.stage==='intent'){
+      const edits:Record<string,unknown>={
+        '将第2页改成表格对比。':{page:2,layout:'table'},
+        '再简短一些':{page:input.focus},
+        '第2页标题改为“语义与词面”':{page:2,rewrite:false,title:'语义与词面'},
+        '展开第2页':{page:2},'展开第3页':{page:3},'第八页补充 @missing':{page:8},
+        '第九页展开讲解':{page:9}
+      }
+      const edit=input.line.startsWith('第八页结合 @')?{page:8,layout:'table'}:edits[input.line]
+      assert.ok(edit)
+      return {action:'edit',rewrite:true,exportAfter:false,...edit}
+    }
+    const counts:Record<string,number>={'第三部分增加一页对比分析':3,'第三部分增加两页对比分析':17,
+      '做一份关于检索的15页组会汇报，20分钟':15,'组会汇报，三页':3}
+    const pageCount=counts[input.change??input.instruction]??2
+    if(call.stage==='plan') return {action:'plan',theme:'minimal',pageCount,pages:Array.from({length:pageCount},(_,i)=>({
       ...page,title:i?'检索方法':'检索研究',sourceIds:[input.sources[0]!.sourceId],layout:i?'list':'slide-cover'
     }))}
     if(input.page.layout==='slide-cover') return {subtitle:'组会讨论'}
@@ -35,12 +50,18 @@ async function setup(t:TestContext, custom?:(call:ModelCall)=>unknown){
   return {chat:new ChatSession(options),calls,options}
 }
 
-test('自然语言页数变更与页码区分，支持十五页继续增加两页',()=>{
-  assert.equal(requestedCount('关于检索的组会十五页，讲二十分钟'),15)
-  assert.equal(requestedCount('第三部分增加两页对比分析',15),17)
-  assert.equal(requestedCount('第5页改成表格',15),15)
-  assert.equal(requestedCount('删除两页',15),13)
-  assert.throws(()=>requestedCount('扩充到33页',15),/32/)
+test('既有素材只需一次规划，主题和页数取自模型，错误页数不写入会话',async t=>{
+  const {chat,calls}=await setup(t,c=>{
+    const input=c.input as {change?:string,sources:{sourceId:string}[]}
+    return {action:'plan',theme:'technology',pageCount:input.change?3:1,
+      pages:[{...page,sourceIds:[input.sources[0]!.sourceId],layout:'slide-cover'}]}
+  })
+  await chat.send('/add '+source.text)
+  await chat.send('给投资人讲软件的商业价值，别用答辩风格，封面就够了')
+  assert.equal(calls.length,1)
+  assert.equal(chat.state.theme,'technology')
+  await assert.rejects(chat.send('再加两页'),{code:'PAGE_COUNT'})
+  assert.equal(chat.state.outline?.pages.length,1)
 })
 
 test('先修订大纲，确认后逐页生成，保持其他页，换主题、导出、恢复并继续编辑',async t=>{

@@ -4,6 +4,9 @@ import { parseArgs } from 'node:util'
 import { visualReviewer, modelFromEnv, SlideAgent, AgentError, requireValid, type Deck, type Outline } from './index.ts'
 import { chooseTheme,themes } from './layout.ts'
 import { typstRenderer } from './typst.ts'
+import { createAsk } from './model.ts'
+import { planPresentation } from './intent.ts'
+import { maxGeneratedPages, parse, generateSchema } from './protocol.ts'
 import { exportDeck } from './export.ts'
 
 const demoText='校园图书检索模拟实验。使用同一组100次查询对比优化前后的检索表现。优化前平均耗时80毫秒，优化后平均耗时50毫秒。平均缩短30毫秒，降幅37.5%。两组各命中92次，准确率均为92%。本次没有测试并发请求。'
@@ -22,7 +25,26 @@ async function main(){
     requireValid(data?.slides || (data?.project && data?.request),'INPUT','需要 slides.json 或包含 project、request 的 JSON 请求')
   }
   const instruction=args.instruction??data?.request?.instruction??(args.demo?demoTask:'将资料整理为中文演示文稿，保留关键证据和结论。')
-  const theme=chooseTheme(args.theme,instruction)
+  let theme=chooseTheme(args.theme,data?instruction:'')
+  let planned
+  if(!data && !args.block){
+    const fixedCount=args.pages!==undefined?Number(args.pages):args.demo?3:undefined
+    requireValid(fixedCount===undefined || Number.isInteger(fixedCount) && fixedCount>=1 && fixedCount<=maxGeneratedPages,
+      'PAGE_COUNT','请指定 1 至 '+maxGeneratedPages+' 页')
+    const sources=parse(generateSchema.shape.sources,raw.match(/[\s\S]{1,6000}/gu)?.map((text,i)=>({sourceId:'notes-'+(i+1),text})))
+    const ask=createAsk(modelFromEnv(),false,new AbortController().signal)
+    const brief={instruction:parse(generateSchema.shape.instruction,instruction),sources,fixedCount,defaultCount:6,
+      lockedTheme:args.theme && args.theme!=='auto'?theme:undefined}
+    const result=await planPresentation(ask,brief).catch(e=>{
+      if(!(e instanceof AgentError && e.repairable)) throw e
+      return planPresentation(ask,brief,e.message)
+    })
+    requireValid(result.action==='plan','INPUT',result.action==='clarify'?result.question:'请提供完整的制作需求。')
+    theme=result.theme
+    planned={mode:'generate' as const,projectId:'report',baseRevision:0,requestId:'generate',
+      instruction,sources,pageCount:result.pageCount,outline:{pages:result.pages}}
+    console.log('已选择',themes[theme].label,result.pageCount+' 页')
+  }
   const vision = args['visual-review']
   requireValid(!vision || !data?.project?.settings?.localOnly,'LOCAL_ONLY','项目禁用云端审查')
   const agent=new SlideAgent({renderer:typstRenderer(theme),onEvent:e=>console.error(e.state,e.page??'',e.code??'')})
@@ -41,11 +63,7 @@ async function main(){
     const project=data?.project??{projectId:'report',revision:0,deck:{slides:[],sources:[]}}
     const preferences=[themes[theme].brief,project.settings?.preferences].filter(Boolean).join(' ')
     agent.open({...project,settings:{...project.settings,preferences}})
-    const draft=await agent.run(data?.request??{
-      mode:'generate',projectId:project.projectId,baseRevision:project.revision,requestId:'generate',
-      instruction,pageCount:Number(args.pages??(args.demo?3:6)),
-      sources:raw.match(/[\s\S]{1,6000}/gu)?.map((text,i)=>({sourceId:'notes-'+(i+1),text}))
-    })
+    const draft=await agent.run(data?.request??planned)
     deck=draft.deck
     outline=draft.outline
   }

@@ -5,24 +5,36 @@ import { checkNumbers, checkSources, evidence, reviewSlide } from './reviewer.ts
 import type { Ask } from './model.ts'
 
 // Citation URLs and retrieval dates are metadata, not numeric evidence.
-const modelSources = (sources: Generate['sources']) =>
+export const modelSources = (sources: Generate['sources']) =>
   sources.map(s=>s.url ? {sourceId:s.sourceId,text:s.text} : s)
+
+export function planningPages(sources:Generate['sources'],settings:Settings){
+  return z.array(outlineSchema.shape.pages.element.extend({
+    layout: z.enum(settings.layouts),
+    sourceIds: z.array(z.enum(sources.map(s => s.sourceId))).min(1).max(10)
+  }))
+}
+
+export const planningPrompt =
+    '标题不超过二十字，不加页码。goal 用一句话说明本页要点，控制在五十字以内。' +
+    '每页引用相关素材的 sourceId，只使用来源中明确给出的数值，禁止自行计算或使用阿拉伯数字编号。多页时首页必须为 slide-cover，其他页不得使用封面。' +
+    '标题用简洁中文表达具体观点，不写页码或版式名。用 chart 比较有同一单位的非负数据，table 列多项明细，' +
+    '若版式可选，用 flow 展开有先后次序的流程，用 architecture 表示系统各层，用 metrics 突出一至三项原始指标，用 code 或 formula 展示原始代码或公式。每页 chapter 填简短的章节名称，同章连续，全稿约三至五章，封面省略。list 列并列观点，text 表达单个结论。每页选择最合适的版式，避免重复。遵守 preferences 中的汇报风格。'
 
 export async function plan(request: Generate, settings: Settings, ask: Ask, feedback?: string,
   revision?: {previous: Outline, change: string}) {
   checkSources(request.sources)
   const { instruction, sources, pageCount } = request
-  const schema = z.strictObject({ pages: z.array(outlineSchema.shape.pages.element.extend({
-    layout: z.enum(settings.layouts),
-    sourceIds: z.array(z.enum(sources.map(s => s.sourceId))).min(1).max(10)
-  })).length(pageCount) })
+  const schema = z.strictObject({ pages: planningPages(sources,settings).length(pageCount) })
   const outline = request.outline ?? await ask('plan',
-    '给出恰好 ' + pageCount + ' 页中文演示大纲。标题不超过二十字，不加页码。goal 用一句话说明本页要点，控制在五十字以内。' +
-    '每页引用相关素材的 sourceId，只使用来源中明确给出的数值，禁止自行计算或使用阿拉伯数字编号。多页时首页必须为 slide-cover，其他页不得使用封面。' +
-    '标题用简洁中文表达具体观点，不写页码或版式名。用 chart 比较有同一单位的非负数据，table 列多项明细，' +
-    '若版式可选，用 flow 展开有先后次序的流程，用 architecture 表示系统各层，用 metrics 突出一至三项原始指标，用 code 或 formula 展示原始代码或公式。每页 chapter 填简短的章节名称，同章连续，全稿约三至五章，封面省略。list 列并列观点，text 表达单个结论。每页选择最合适的版式，避免重复。遵守 preferences 中的汇报风格。' +
+    '给出恰好 ' + pageCount + ' 页中文演示大纲。' + planningPrompt +
     (revision ? '基于 previous 按 change 修改，保留未涉及的页与顺序。以 change 和本次 pageCount 为准。' : ''),
     { instruction, pageCount, sources:modelSources(sources), preferences: settings.preferences, feedback, ...revision }, schema)
+  validateOutline(outline,sources,settings,pageCount)
+  return outline
+}
+
+export function validateOutline(outline:Outline,sources:Generate['sources'],settings:Settings,pageCount:number){
   requireValid(outline.pages.length === pageCount, 'PAGE_COUNT', '大纲页数与请求不符', true)
   if (pageCount>1 && settings.layouts.includes('slide-cover')) {
     requireValid(outline.pages.every((p,i)=>(p.layout==='slide-cover')===(i===0)),
@@ -32,7 +44,6 @@ export async function plan(request: Generate, settings: Settings, ask: Ask, feed
     requireValid(settings.layouts.includes(page.layout), 'UNSUPPORTED_LAYOUT', '版式不可用', true)
     checkNumbers([page.title, page.goal, page.chapter??''], evidence(page.sourceIds, sources))
   }
-  return outline
 }
 
 const directions = {

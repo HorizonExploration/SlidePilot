@@ -4,10 +4,11 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { ConversationStore, type Conversation } from './conversation.ts'
 import { createAsk, modelFromEnv, type Ask, type Model } from './model.ts'
-import { plan, generatePage } from './generation.ts'
-import { AgentError, deckSchema, generateSchema, maxGeneratedPages, parse, requireValid, settingsSchema,
+import { planPresentation, routeFollowup } from './intent.ts'
+import { generatePage } from './generation.ts'
+import { AgentError, deckSchema, generateSchema, parse, requireValid, settingsSchema,
   type PagePlan, type Slide, type Source } from './protocol.ts'
-import { chooseTheme, themes } from './layout.ts'
+import { chooseTheme, themes, type Theme } from './layout.ts'
 import { typeset } from './typst.ts'
 import { describe, exportDeck } from './export.ts'
 import { searchPapers } from './research.ts'
@@ -35,36 +36,14 @@ function numberOf(raw:string):number {
 }
 const amount='(\\d+|[零一二三四五六七八九十两]+)'
 const indexPattern=new RegExp('第\\s*'+amount+'\\s*页')
-export function requestedCount(line:string, current?:number){
-  const text=line.replace(/第\s*[\d零一二三四五六七八九十两]+\s*页/g,'')
-  const delta=text.match(new RegExp('(增加|新增|追加|加上|添加|加|插入|扩充|删除|删掉|减少|减去|删)\\s*'+amount+'\\s*页'))
-  const total=text.match(new RegExp(amount+'\\s*页'))
-  const count=current && delta ? current+(/删|减/.test(delta[1]!)?-1:1)*numberOf(delta[2]!) :
-    total?numberOf(total[1]!):current??10
-  requireValid(count>=1 && count<=maxGeneratedPages,'PAGE_COUNT','请指定 1 至 '+maxGeneratedPages+' 页')
-  return count
-}
-function layoutFor(line:string, original:PagePlan['layout']):PagePlan['layout']{
-  if(/架构图|分层图/.test(line)) return 'architecture'
-  if(/流程图|步骤图/.test(line)) return 'flow'
-  if(/大数字|指标页/.test(line)) return 'metrics'
-  if(/代码页/.test(line)) return 'code'
-  if(/公式页/.test(line)) return 'formula'
-  if(/表格|对比表/.test(line)) return 'table'
-  if(/双栏|两栏|左右对比/.test(line)) return 'slide-two-col'
-  if(/卡片/.test(line)) return 'card-grid'
-  if(/柱状图|折线图|图表/.test(line)) return 'chart'
-  if(/列表|分点/.test(line) || (original==='text' && /展开|详细|扩充/.test(line))) return 'list'
-  if(/纯文本|正文/.test(line)) return 'text'
-  return original
-}
 function summary(s:Conversation){
   const count=s.outline?.pages.length??s.deck.slides.length
-  return [themes[s.theme??'academic'].label,s.deck.sources.length+' 份素材',
+  return [s.theme?themes[s.theme].label:'主题待定',s.deck.sources.length+' 份素材',
     '已生成 '+s.deck.slides.length+'/'+count+' 页','论文检索'+(s.web?'开启':'关闭')].join(' · ')
 }
 function outlineText(s:Conversation){
-  const pages=s.outline?.pages??s.deck.slides.map(p=>({title:p.title,layout:p.blocks[0]!.type,goal:'',sourceIds:p.sourceIds}))
+  delete s.pending
+    const pages=s.outline?.pages??s.deck.slides.map(p=>({title:p.title,layout:p.blocks[0]!.type,goal:'',sourceIds:p.sourceIds}))
   const progress=s.deck.slides.length
   return [summary(s),...pages.map((p,i)=>(i+1)+'. '+p.title+' ['+p.layout+'] '+p.goal+' ('+p.sourceIds.join(', ')+')'),
     !pages.length?'请先描述需求。':progress===pages.length?'用 /show 页码 查看内容，或输入「导出最终 PPT」。':
@@ -120,12 +99,8 @@ export class ChatSession {
   async #plan(line:string) {
     const s=this.state
     const current=s.outline
-    const count=requestedCount(line,current?.pages.length)
     requireValid(line.length<=2000,'INPUT','需求请控制在 2000 字以内，长资料用 /load 载入。')
-    if(!current){
-      s.instruction=line
-      s.theme??=chooseTheme(undefined,line)
-    }
+    if(!current) s.instruction=line
     if(!s.deck.sources.length){
       requireValid(s.web,'NO_SOURCE','论文检索已关闭，请用 /load 或 /add 提供素材。')
       this.#log('正在提取检索关键词…')
@@ -135,12 +110,35 @@ export class ChatSession {
       requireValid(query.trim(),'NO_SOURCE','请用 /load 或 /add 提供项目资料，或指定公开的研究主题。')
       s.deck.sources=await this.#papers(query.trim(),[])
     }
-    this.#log('正在规划 '+count+' 页大纲…')
-    const req=request(s,count)
-    s.outline=await this.#retry(feedback=>plan(req,settings(s),this.#ask,feedback,
-      current?{previous:current,change:line}:undefined))
+    this.#log('正在理解需求、选择主题并规划大纲…')
+    const result=await this.#retry(feedback=>planPresentation(this.#ask,{
+      instruction:s.instruction,sources:s.deck.sources,currentTheme:s.theme,
+      lockedTheme:s.themeLocked?s.theme:undefined,
+      ...(current && {previous:current,change:line})
+    },feedback))
+    if(result.action==='clarify') return this.#clarify(line,result.question)
+    if(result.action==='theme') return this.#theme(result.theme)
+    if(result.action==='confirm') return this.#generate()
+    s.theme=result.theme
+    s.outline={pages:result.pages}
+    delete s.pending
     await this.#store.save(s)
     return outlineText(s)
+  }
+  async #clarify(input:string,question:string){
+    const s=this.state
+    s.pending={input,question}
+    await this.#store.save(s,false)
+    return question
+  }
+  async #theme(theme:Theme,locked=true){
+    const s=this.state
+    s.theme=theme
+    s.themeLocked=locked
+    delete s.pending
+    if(s.deck.slides.length) typeset(s.deck,theme)
+    await this.#store.save(s)
+    return '当前主题为'+themes[theme].label+'。'
   }
   async #generate(){
     const s=this.state
@@ -162,16 +160,22 @@ export class ChatSession {
     return '生成完成。'+outlineText(s)
   }
 
-  async #edit(n:number,line:string){
+  async #edit(n:number,line:string,change:{layout?:PagePlan['layout'],theme?:Theme,title?:string,rewrite:boolean}){
     const s=this.state
     const old=s.deck.slides[n-1]
     requireValid(old,'PAGE','页码超出范围。')
-    const title=line.match(/标题(?:改为|改成|换成|设为)\s*[“"]?(.+?)[”"]?[。！]?$/)?.[1]
+    const {title,rewrite}=change
+    delete s.pending
+    if(change.theme){
+      s.theme=change.theme
+      s.themeLocked=true
+    }
     const previous=s.outline?.pages[n-1]
     const first=old.blocks.find(b=>b.type!=='image')?.type??'text'
     const page:PagePlan={title:title??old.title,...(old.chapter && {chapter:old.chapter}),goal:previous?.goal??old.title,
-      layout:layoutFor(line,first),sourceIds:old.sourceIds}
-    if(title){
+      layout:change.layout??first,sourceIds:old.sourceIds}
+    if(!rewrite){
+      requireValid(title && !change.layout,'INPUT','请说明需要修改的标题或正文。')
       old.title=title
     }else{
       const extra=Array.from(line.matchAll(/@([A-Za-z0-9_.:-]+)/g),m=>m[1]!)
@@ -179,7 +183,7 @@ export class ChatSession {
         'UNKNOWN_SOURCE','未找到指定的素材，请用 /sources 核对 ID。')
       page.sourceIds=[...new Set([...old.sourceIds,...extra])]
       requireValid(page.sourceIds.length<=10,'INPUT','每页最多引用 10 份素材。')
-      requireValid(first!=='slide-cover' || page.layout==='slide-cover','LAYOUT','请保留封面版式。')
+      requireValid((first==='slide-cover')===(page.layout==='slide-cover'),'LAYOUT','请保留封面版式。')
       s.instruction||='根据现有文稿和素材修改指定页面。'
       const req=request(s,1)
       this.#log('正在修改第 '+n+' 页…')
@@ -268,10 +272,13 @@ export class ChatSession {
     if(cmd==='/theme'||/^(请|帮我)?(整体|全部|全局|整套|把主题|将主题|主题|风格)?(改为|换成|改成|切换到|使用|设为)(学术汇报|学术|极简组会|极简|组会|项目展示|项目汇报|论文答辩|答辩)(风格|主题)?$/.test(plain)){
       const name=cmd==='/theme'?arg:plain
       requireValid(name,'THEME','请输入主题名。')
-      s.theme=/学术|极简|组会|项目展示|项目汇报|答辩/.test(name)?chooseTheme(undefined,name):chooseTheme(name)
-      if(s.deck.slides.length) typeset(s.deck,s.theme)
-      await this.#store.save(s)
-      return '当前主题为'+themes[s.theme].label+'。'
+      if(name==='auto'){
+        delete s.themeLocked
+        if(!s.outline && !s.deck.slides.length) delete s.theme
+        await this.#store.save(s)
+        return '已解除主题锁定。'
+      }
+      return this.#theme(cmd==='/theme'?chooseTheme(name):chooseTheme(undefined,name))
     }
     if(cmd==='/show'||/^(查看|显示|看看|打开)?第\s*[\d一二三四五六七八九十两]+\s*页$/.test(plain)){
       const n=numberOf(cmd==='/show'?arg:plain.match(indexPattern)![1]!)
@@ -282,13 +289,26 @@ export class ChatSession {
       return show(slide,n)
     }
     requireValid(!line.startsWith('/'),'INPUT','未知命令，输入 /help 查看用法。')
-    if(s.deck.slides.length){
-      const match=line.match(indexPattern)
-      const n=match?numberOf(match[1]!):s.focus
-      requireValid(n,'PAGE','请指定要修改的页码，或用 /new 开始新任务。')
-      requireValid(!/第.+页.*第.+页/.test(line),'PAGE','每次请指定一页。')
-      return this.#edit(n,line)
+    const message=s.pending?[s.pending.input,'待澄清问题：'+s.pending.question,'用户补充：'+line].join('\n'):line
+    requireValid(message.length<=2000,'INPUT','需求过长，请精简，或使用 /new 重新开始。')
+    if(!s.deck.slides.length) return this.#plan(message)
+
+    this.#log('正在理解修改要求…')
+    const remaining=(s.outline?.pages.length??s.deck.slides.length)-s.deck.slides.length
+    const task=await routeFollowup(this.#ask,message,s.deck.slides,s.theme,s.focus,remaining)
+    switch(task.action){
+      case 'clarify': return this.#clarify(message,task.question)
+      case 'show': return this.send('/show '+task.page)
+      case 'outline': return outlineText(s)
+      case 'confirm': return this.#generate()
+      case 'export': return this.send('/export')
+      case 'theme':
+      case 'edit':{
+        requireValid(!task.exportAfter || !remaining,'INCOMPLETE','请先用 /confirm 完成生成。')
+        const reply=task.action==='theme' ? await this.#theme(task.theme) :
+          await this.#edit(task.page,message,task)
+        return task.exportAfter?reply+'\n'+await this.send('/export'):reply
+      }
     }
-    return this.#plan(line)
   }
 }

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { AgentError, parse, requireValid } from './protocol.ts'
 
 export type ModelCall = {
-  stage: 'plan' | 'generate' | 'edit' | 'review'
+  stage: 'intent' | 'plan' | 'generate' | 'edit' | 'review'
   png?: Buffer
   system: string
   input: unknown

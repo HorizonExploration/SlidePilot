@@ -23,7 +23,8 @@ test('手动指定的主题在后续需求中保持锁定',async t=>{
   t.after(()=>rm(root,{recursive:true,force:true}))
   const chat=new ChatSession({outputRoot:root,model:{locality:'remote',async complete(c){
     const s=c.input as {sources:{sourceId:string}[]}
-    return {pages:[{title:'汇报',goal:'介绍检索',layout:'slide-cover',sourceIds:[s.sources[0]!.sourceId]}]}
+    assert.equal((c.input as {lockedTheme:string}).lockedTheme,'technology')
+    return {action:'plan',theme:'technology',pageCount:1,pages:[{title:'汇报',goal:'介绍检索',layout:'slide-cover',sourceIds:[s.sources[0]!.sourceId]}]}
   }}})
   await chat.send('/theme 项目展示')
   await chat.send('/add 索引能缩小检索范围。')

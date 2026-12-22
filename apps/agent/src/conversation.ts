@@ -4,11 +4,14 @@ import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promi
 import { join, resolve } from 'node:path'
 import { deckSchema, outlineSchema, parse, requireValid, settingsSchema } from './protocol.ts'
 import { evidence, reviewDeck, checkNumbers } from './reviewer.ts'
+import { themeSchema } from './intent.ts'
 
 const sessionSchema=z.strictObject({
   version:z.literal(1),
   web:z.boolean(),
-  theme:z.enum(['academic','technology','minimal','defense']).optional(),
+  theme:themeSchema.optional(),
+  themeLocked:z.boolean().optional(),
+  pending:z.strictObject({input:z.string().max(2000),question:z.string().max(300)}).optional(),
   instruction:z.string().max(2000),
   outline:outlineSchema.optional(),
   deck:deckSchema,
