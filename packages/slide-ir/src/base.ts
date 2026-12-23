@@ -54,6 +54,8 @@ export const blockSchema = z.discriminatedUnion('type', [
     data: z.string().max(14000000).regex(/^data:image\/(png|jpeg);base64,[a-zA-Z0-9+/]+=*$/) })
 ])
 export const slideSchema = z.strictObject({
+  designHint:z.strictObject({theme:z.enum(['academic','technology','minimal','defense']),
+    arrange:z.enum(['above','below','beside']).optional(),caseId:id,reason:z.string().max(160),variant:z.union([z.literal(0),z.literal(1)]).optional()}).optional(),
   slideId: id, title, chapter, notes: text.optional(), sourceIds: z.array(id).max(10), blocks: z.array(blockSchema).min(1).max(12)
 })
 export const deckSchema = z.strictObject({

@@ -1,5 +1,8 @@
 import { ProjectSession } from './project.ts'
 import { migrateDeck,toDeck } from './protocol.ts'
+import { embeddingFromEnv } from './memory/catalog.ts'
+import { MemoryManager } from './memory.ts'
+import { memoryCommand, memoryHelp } from './memory/commands.ts'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -23,6 +26,7 @@ export const help=[
   '/web off 或 /web on  关闭或开启论文检索    /search 关键词  补充论文摘要    /sources  查看来源',
   '/outline  查看大纲    /show 页码  查看并选中一页    /theme 学术汇报|项目展示|极简组会|论文答辩',
   '局部修改会先显示差异，输入 /confirm 保存或 /cancel 放弃。含多个组件时可明确输入「第 2 页重做整页」。',
+  memoryHelp,
   '/undo  撤销    /export  导出    /status  进度    /resume [会话ID]  恢复    /new  新建    /exit  退出'
 ].join('\n')
 
@@ -66,7 +70,7 @@ function settings(s:Conversation){
   return settingsSchema.parse({preferences:themes[s.theme??'academic'].brief})
 }
 type Options={
-  model?:Model, search?:(query:string)=>Promise<Source[]>, outputRoot?:string, progress?:(message:string)=>void
+  model?:Model, memory?:MemoryManager, search?:(query:string)=>Promise<Source[]>, outputRoot?:string, progress?:(message:string)=>void
 }
 export class ChatSession {
   #store:ConversationStore
@@ -74,12 +78,14 @@ export class ChatSession {
   #model:Model
   #pending?:{session:ProjectSession,confirm:{requestId:string,draftId:string,renderId:string,baseRevision:number},n:number,blobs:Map<string,string>}
   #ask:Ask
+  #memory:MemoryManager
   #search:(query:string)=>Promise<Source[]>
   #log:(message:string)=>void
   constructor(options:Options={}){
     this.#root=options.outputRoot??'output'
     this.#store=new ConversationStore(this.#root)
     this.#model=options.model??modelFromEnv()
+    this.#memory=options.memory??new MemoryManager(this.#root,embeddingFromEnv())
     this.#ask=createAsk(this.#model,false,new AbortController().signal)
     this.#search=options.search??searchPapers
     this.#log=options.progress??(()=>{})
@@ -119,6 +125,7 @@ export class ChatSession {
     this.#log('正在理解需求、选择主题并规划大纲…')
     const result=await this.#retry(feedback=>planPresentation(this.#ask,{
       instruction:s.instruction,sources:s.deck.sources,currentTheme:s.theme,
+      designMemory:this.#memory.planning(s.themeLocked?s.theme:undefined,line),
       lockedTheme:s.themeLocked?s.theme:undefined,
       ...(current && {previous:current,change:line})
     },feedback))
@@ -156,7 +163,8 @@ export class ChatSession {
     for(let i=start;i<pages.length;i++){
       this.#log('生成 '+(i+1)+'/'+pages.length+' · '+pages[i]!.title)
       const next=await this.#retry(async feedback=>{
-        const slide=await generatePage(req,pages[i]!,i,settings(s),this.#ask,feedback)
+        const slide=await generatePage(req,pages[i]!,i,settings(s),this.#ask,feedback,undefined,
+          {memory:this.#memory,theme:s.theme??'academic'})
         typeset({slides:[...s.deck.slides,slide],sources:req.sources},s.theme??'academic')
         return slide
       })
@@ -170,6 +178,7 @@ export class ChatSession {
     const s=this.state
     const old=s.deck.slides[n-1]
     requireValid(old,'PAGE','页码超出范围。')
+    const before=structuredClone(old)
     const {title,rewrite}=change
     delete s.pending
     if(change.theme){
@@ -220,7 +229,8 @@ export class ChatSession {
       const req=request(s,1)
       this.#log('正在修改第 '+n+' 页…')
       const slide=await this.#retry(async feedback=>{
-        const next=await generatePage(req,page,n-1,settings(s),this.#ask,feedback,{previous:old,change:line})
+        const next=await generatePage(req,page,n-1,settings(s),this.#ask,feedback,{previous:old,change:line},
+          {memory:this.#memory,theme:s.theme??'academic'})
         next.slideId=old.slideId
         for(const b of next.blocks)b.blockId='chat-'+randomUUID()
         next.blocks.unshift(...old.blocks.filter(b=>b.type==='image'))
@@ -234,6 +244,8 @@ export class ChatSession {
     s.focus=n
     typeset(s.deck,s.theme??'academic')
     await this.#store.save(s)
+    try { this.#memory.edit(s.theme??'academic',before,s.deck.slides[n-1]!) }
+    catch { this.#log('页面已保存，未能写入修改记录。') }
     return show(s.deck.slides[n-1]!,n)
   }
 
@@ -261,12 +273,19 @@ export class ChatSession {
       const doc=session.confirm(confirm)
       const updated=toDeck(doc,blobs)
       delete s.pending
+      const before=s.deck.slides[n-1]!
       s.deck=updated
       s.focus=n
       await this.#store.save(s)
       session.close()
       this.#pending=undefined
+      try { this.#memory.edit(s.theme??'academic',before,updated.slides[n-1]!) }
+      catch { this.#log('页面已保存，未能写入修改记录。') }
       return show(updated.slides[n-1]!,n)
+    }
+    if(line.startsWith('/')){
+      const reply=await memoryCommand(this.#memory,s,this.#model,line)
+      if(reply!==undefined) return reply
     }
     if(cmd==='/help'||plain==='帮助') return help
     if(cmd==='/status') return summary(s)+'\n会话 ID '+this.id
@@ -362,6 +381,8 @@ export class ChatSession {
     const remaining=(s.outline?.pages.length??s.deck.slides.length)-s.deck.slides.length
     const task=await routeFollowup(this.#ask,message,s.deck.slides,s.theme,s.focus,remaining)
     switch(task.action){
+      case 'feedback': return this.send('/'+task.kind+' '+task.page+
+        (task.kind==='learn'&&task.scope?' '+task.scope:''))
       case 'clarify': return this.#clarify(message,task.question)
       case 'show': return this.send('/show '+task.page)
       case 'outline': return outlineText(s)

@@ -41,9 +41,10 @@ function regions(blocks: Block[], r: Rect, t:Style,d:Design): Rect[] {
     // the claim before the evidence. Keep dense tables and long notes side by side.
     const note=blocks.find(b=>b.type==='text')
     const exhibit=blocks.find(b=>b.type!=='text')
-    if ((d.theme==='minimal' || d.theme==='defense' || (d.theme==='academic' && d.variant===1) || (d.theme==='technology' && d.variant===1)) && note?.type==='text' && exhibit &&
+    const stacked=d.arrange?d.arrange!=='beside':d.theme==='minimal'||d.theme==='defense'||d.variant===1
+    if (stacked && note?.type==='text' && exhibit &&
         length(note.body)<=58 && (exhibit.type!=='table'||exhibit.rows.length<=5)) {
-      const first=d.theme==='defense' || (d.theme==='minimal' && d.variant===1)
+      const first=d.arrange?d.arrange==='above':d.theme==='defense' || (d.theme==='minimal' && d.variant===1)
       const textH=length(note.body)>32 ? 84 : 55
       return blocks.map(b=>b===note ? {...r,y:first?r.y:r.y+r.h-textH,h:textH} :
         {...r,y:first?r.y+textH+12:r.y,h:r.h-textH-12})
@@ -145,7 +146,8 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
   const area=regions(slide.blocks,body,t,design)
   const compact=(s:string)=>length(s)<=18
   const diagram=(r:Rect,items:{title:string,body:string}[],layers:boolean)=>{
-    const n=items.length, horizontal=!layers && r.w>=680 && n<=4 && items.every(s=>length(s.title)<=10 && length(s.body)<38)
+    const vertical=layers||design.referenceCase?.recipe==='tree'
+    const n=items.length, horizontal=!vertical && r.w>=680 && n<=4 && items.every(s=>length(s.title)<=10 && length(s.body)<38)
     if(horizontal){
       const gap=34,w=(r.w-gap*(n-1))/n,top=r.y+r.h*.24
       items.forEach((item,j)=>{
@@ -186,7 +188,7 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
         break
       }
       case 'slide-two-col':{
-        const vertical=(defense||minimal)!==Boolean(variant)
+        const vertical=design.arrange?design.arrange!=='beside':(defense||minimal)!==Boolean(variant)
         for(const [j,v] of [b.left,b.right].entries()){
           const w=vertical?r.w:(r.w-42)/2,h=vertical?(r.h-20)/2:r.h
           const pos={x:r.x+(vertical?0:j*(w+42)),y:r.y+(vertical?j*(h+20):0),w,h}

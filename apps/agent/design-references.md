@@ -1,6 +1,10 @@
 # 四套主题的原稿与设计依据
 
-选用 2009 至 2018 年发表、能追溯到原作者、会议或高校档案的演示文稿。按原始发表年月、作者署名、存放机构和可见的页面内容筛选。八份都是原讲稿或作者讲义的 PDF 版本，未采用生成式 AI 模板、仿制稿或模板聚合站。参考其信息组织方式，未复制原稿中的图像、标志、数据或整页设计。以下页码按 PDF 阅读器从 1 开始计数。
+现有 [81 份完整讲稿](knowledge/catalog.json)，包括学术汇报 20 份、项目展示 21 份、极简组会 20 份、论文答辩 20 份。以下八份是最初的设计依据。扩充时从会议、高校和作者公开档案筛选，按原稿身份、年代、代表页及可迁移的设计方法审核，排除模板聚合站、生成式 AI 范例、论文正文和同稿变体。部分课程讲义为多页合印。以下页码按 PDF 阅读器从 1 开始计数。
+
+原稿来源包括 [NSDI 2018](https://www.usenix.org/conference/nsdi18/technical-sessions)、[OSDI 2018](https://www.usenix.org/conference/osdi18/technical-sessions)、[SREcon Americas 2019](https://www.usenix.org/conference/srecon19americas/program)、[UC Davis NetLab 组会档案](https://networks.cs.ucdavis.edu/FridayGroupMeeting.html)、[Stanford CS231n](https://cs231n.stanford.edu/2017/syllabus.html) 与 [Purdue 答辩档案](https://engineering.purdue.edu/gekcogrp/publications/theses/)。组会主题还选用适合逐步讲解的课程原稿，项目展示侧重工程项目与产品落地。各篇完整链接、主参考页、适用组件、设计方法和注意事项均在目录中。
+
+在 apps/agent 执行 `python scripts/import-references.py` 后可打开 `data/references/index.html`，按主题查看代表页和原稿。PDF 适合查看静态布局，不保留可编辑的 PowerPoint 对象，部分内嵌视频或动画无法在预览中播放。仅提炼设计原则，不将原稿的图像、数据或文字当作用户内容来源。
 
 ## 学术汇报 · academic
 

@@ -1,3 +1,4 @@
+import { citation } from './memory/catalog.ts'
 import type { Slide, Source } from './protocol.ts'
 import { requireValid } from './protocol.ts'
 
@@ -47,6 +48,8 @@ function purpose(s:Slide,last:boolean){
 }
 export type Role=ReturnType<typeof purpose>
 export type Design={
+  arrange?:'above'|'below'|'beside',
+  referenceCase?:NonNullable<ReturnType<typeof citation>> & {reason:string},
   theme:Theme,role:Role,template:string,chapter:string,chapters:string[],total:number,
   variant:number,dark:boolean,figure:number,table:number,caption:string,reference:string
 }
@@ -87,7 +90,11 @@ export function designPages(slides:Slide[],theme:Theme,sources:Source[]=[]):Desi
   for(const [i,p] of plans.entries()){
     const n=uses.get(p.role)??0
     uses.set(p.role,n+1)
-    p.variant=n%2
+    const hint=slides[i]!.designHint
+    const reference=hint?.theme===theme?citation(hint.caseId,theme):undefined
+    if(reference && hint) p.referenceCase={...reference,reason:hint.reason}
+    if(reference && hint?.arrange) p.arrange=hint.arrange
+    p.variant=(reference && hint?.variant!==undefined)?hint.variant:n%2
     p.dark=dark.has(i)
     const start=Math.min(Math.max(chapters.indexOf(p.chapter)-2,0),Math.max(0,chapters.length-5))
     p.chapters=chapters.slice(start,start+5)

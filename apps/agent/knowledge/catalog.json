@@ -1,0 +1,2131 @@
+[
+  {
+    "id": "wsdm",
+    "theme": "academic",
+    "name": "Jeff Dean · WSDM 2009",
+    "url": "https://research.google.com/people/jeff/WSDM09-keynote.pdf",
+    "pages": [
+      1,
+      52
+    ],
+    "structure": "先界定研究对象，再用实例和规格支持结论",
+    "pattern": "实物或图表占主栏，规格与短解读放在旁边",
+    "types": [
+      "chart",
+      "image",
+      "table",
+      "slide-cover"
+    ],
+    "tags": "证据 对照 实验结果 设备 参数",
+    "avoid": "避免用长段落复述图中数据",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 52,
+    "sha256": "32f30335bb2899b588522b7cd25377eb38c793a47deb4eede605a1fc3ecee2d8",
+    "pageCount": 77
+  },
+  {
+    "id": "switchpointer",
+    "theme": "academic",
+    "name": "SwitchPointer · NSDI 2018",
+    "url": "https://www.usenix.org/sites/default/files/conference/protected-files/nsdi18_slides_tammana.pdf",
+    "pages": [
+      1,
+      68
+    ],
+    "structure": "按约束与解决方法展开",
+    "pattern": "将约束和应对方法逐项配对，重点只强调关键词",
+    "types": [
+      "architecture",
+      "flow",
+      "slide-two-col",
+      "list",
+      "formula"
+    ],
+    "tags": "限制 设计 解决 研究方法 原理",
+    "avoid": "避免无对应关系的并列条目",
+    "density": "dense",
+    "recipe": "pair",
+    "focus": 68,
+    "sha256": "0ace8cbf3058c864795eefdfdf7eb8de22488728d6465e9c86bb550b067a1c70",
+    "pageCount": 101
+  },
+  {
+    "id": "andromeda",
+    "theme": "technology",
+    "name": "Andromeda · NSDI 2018",
+    "url": "https://www.usenix.org/sites/default/files/conference/protected-files/andromeda_nsdi18_slides.pdf",
+    "pages": [
+      1,
+      2,
+      25
+    ],
+    "structure": "从系统目标过渡到数据路径",
+    "pattern": "主图展示路径，短注释说明各组件的分工",
+    "types": [
+      "slide-cover",
+      "architecture",
+      "image",
+      "chart",
+      "metrics"
+    ],
+    "tags": "模型架构 系统 数据路径 效果",
+    "avoid": "避免把架构图缩成装饰",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 25,
+    "sha256": "190dd024803284af5ac688150a5fa5ebe363496602838c2ec5d75650fdfd5bc7",
+    "pageCount": 36
+  },
+  {
+    "id": "paste",
+    "theme": "technology",
+    "name": "PASTE · NSDI 2018",
+    "url": "https://www.usenix.org/sites/default/files/conference/protected-files/nsdi18_slides_honda.pdf",
+    "pages": [
+      1,
+      23
+    ],
+    "structure": "围绕一次真实操作讲清执行过程",
+    "pattern": "按执行顺序排列步骤，在关键节点给短解释",
+    "types": [
+      "flow",
+      "code",
+      "list",
+      "slide-two-col"
+    ],
+    "tags": "过程 操作 流程 步骤 实现",
+    "avoid": "避免把不同时间的状态混在一个节点里",
+    "density": "medium",
+    "recipe": "flow",
+    "focus": 23,
+    "sha256": "822a6e1fd2d65158a648fd63b24526be11e9fe1e547c66cc43ea49e53ac9541c",
+    "pageCount": 33
+  },
+  {
+    "id": "cos226",
+    "theme": "minimal",
+    "name": "Princeton COS 226 · Introduction",
+    "url": "https://www.cs.princeton.edu/courses/archive/spr10/cos226/lectures/01-00Intro.pdf",
+    "pages": [
+      2,
+      7
+    ],
+    "structure": "一页讨论一个问题，用一个例子回答",
+    "pattern": "突出主例，引用或解读从简",
+    "types": [
+      "slide-cover",
+      "text",
+      "list",
+      "image",
+      "chart"
+    ],
+    "tags": "组会 问题 例子 讨论 背景",
+    "avoid": "避免一页并列多个新概念",
+    "density": "sparse",
+    "recipe": "below",
+    "focus": 7,
+    "sha256": "3ba52a7dff2890d0879c6752a483492976c240dff5a51f3b016666bdf36640d5",
+    "pageCount": 14
+  },
+  {
+    "id": "analysis",
+    "theme": "minimal",
+    "name": "Princeton COS 226 · Analysis of Algorithms",
+    "url": "https://www.cs.princeton.edu/courses/archive/spr10/cos226/lectures/02-14Analysis-2x2.pdf",
+    "pages": [
+      2,
+      7
+    ],
+    "structure": "用同一个例子串起代码、操作和成本",
+    "pattern": "代码和成本表逐步展开，保留可比较的字段",
+    "types": [
+      "code",
+      "table",
+      "metrics",
+      "formula",
+      "flow"
+    ],
+    "tags": "算法 成本 性能 实验 分析",
+    "avoid": "避免照搬四合一讲义版式",
+    "density": "medium",
+    "recipe": "code",
+    "focus": 7,
+    "sha256": "50777194ec0205f1786ec219a36ff9aab8cbf65f917333f8bb4e4dc2a0948ab8",
+    "pageCount": 12
+  },
+  {
+    "id": "yale",
+    "theme": "defense",
+    "name": "John Maheswaran · Yale 2015",
+    "url": "https://www.cs.yale.edu/homes/maheswaran/slides.pdf",
+    "pages": [
+      1,
+      2,
+      6
+    ],
+    "structure": "封面交代身份，路线页连接背景、工作、评估与结论",
+    "pattern": "方法页让图解占主位，章节沿用路线页名称",
+    "types": [
+      "slide-cover",
+      "list",
+      "architecture",
+      "flow",
+      "image"
+    ],
+    "tags": "目录 背景 方法 章节 研究路线",
+    "avoid": "避免为封面补写未提供的身份信息",
+    "density": "medium",
+    "recipe": "list",
+    "focus": 6,
+    "sha256": "08f58ecb51bfd4179b91ed6cd98ccc15db5e74fbba56e55578bd65f27f2422d7",
+    "pageCount": 181
+  },
+  {
+    "id": "lloyd",
+    "theme": "defense",
+    "name": "Wes Lloyd · CSU 2014",
+    "url": "https://faculty.washington.edu/wlloyd/slides/DissertationLloydSlides.pdf",
+    "pages": [
+      1,
+      2,
+      6
+    ],
+    "structure": "先提出研究问题，再给对应证据",
+    "pattern": "将简短结论与支持它的指标图放在一起",
+    "types": [
+      "chart",
+      "table",
+      "metrics",
+      "slide-two-col"
+    ],
+    "tags": "研究问题 结果 实验 对比 验证",
+    "avoid": "避免引用无依据的指标或复刻缩印版面",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 6,
+    "sha256": "d37b28587e9834fb1c726fc6f04e3b47ce8f869e8379837fe360ed7b9eb1543f",
+    "pageCount": 13
+  },
+  {
+    "id": "ns8",
+    "theme": "academic",
+    "name": "NSDI 2018 · Approximate Fair Queueing",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/nsdi18_slides_sharma.pdf",
+    "pages": [
+      1,
+      5,
+      12,
+      18
+    ],
+    "structure": "从理想顺序过渡到可实现的近似",
+    "pattern": "左右用相同编号对齐两种队列状态",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "公平调度 队列 近似",
+    "avoid": "避免更换样本导致无法逐项比较",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 12,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/sharma",
+    "sha256": "925548477f702fe245a66037ae7f4598c3dc93353718059ecbed2ae2b743840a",
+    "pageCount": 22
+  },
+  {
+    "id": "ns10",
+    "theme": "academic",
+    "name": "NSDI 2018 · NetChain",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_jin.pdf",
+    "pages": [
+      1,
+      9,
+      20,
+      30
+    ],
+    "structure": "把研究目标分为已满足与仍待解决两组",
+    "pattern": "按问题归类约束，在组旁写出尚缺的条件",
+    "types": [
+      "list",
+      "text"
+    ],
+    "tags": "目标 协调 服务 延迟",
+    "avoid": "避免把目标当成已完成的结果",
+    "density": "sparse",
+    "recipe": "list",
+    "focus": 9,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/jin",
+    "sha256": "a4c38106793b37e00778672ab4bc68f778f13c2629660d3ae0383c4116c41548",
+    "pageCount": 37
+  },
+  {
+    "id": "ns14",
+    "theme": "academic",
+    "name": "NSDI 2018 · SnailTrail",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_hoffmann.pdf",
+    "pages": [
+      1,
+      7,
+      15,
+      23
+    ],
+    "structure": "先用反例展示瓶颈判断为何出错，再引入度量",
+    "pattern": "公式独占主区，逐一解释分子和分母",
+    "types": [
+      "formula",
+      "text"
+    ],
+    "tags": "关键路径 数学 指标",
+    "avoid": "避免只罗列符号名称",
+    "density": "dense",
+    "recipe": "formula",
+    "focus": 23,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/hoffmann",
+    "sha256": "4590622105a1cc77ed46a6e72640b44bb64a10a9e8ecf936652502a07d0e43e2",
+    "pageCount": 29
+  },
+  {
+    "id": "ns18",
+    "theme": "academic",
+    "name": "NSDI 2018 · Semi-Oblivious Traffic Engineering",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_kumar.pdf",
+    "pages": [
+      1,
+      11,
+      24,
+      36
+    ],
+    "structure": "从模型假设明确比较维度",
+    "pattern": "同一矩阵逐行比较候选算法，突出关键列",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "路径选择 算法对比 约束",
+    "avoid": "避免混淆未知与不满足",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 24,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/kumar",
+    "sha256": "7020a3e1a0388e734c03ed67ca7232817c5b6dffb63982a82eff3fcba471d4f2",
+    "pageCount": 45
+  },
+  {
+    "id": "ns21",
+    "theme": "academic",
+    "name": "NSDI 2018 · SafeBricks",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_poddar.pdf",
+    "pages": [
+      1,
+      22,
+      48,
+      72
+    ],
+    "structure": "由边界条件引出模块划分",
+    "pattern": "在分层图旁只解释本页发生变化的部分",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "云服务 分区 架构",
+    "avoid": "避免整页重复模块清单",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 48,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/poddar",
+    "sha256": "5108c53489c980891c192d38fd9d77eb6ac5fd128cea016fb98731e3013befda",
+    "pageCount": 90
+  },
+  {
+    "id": "ns22",
+    "theme": "academic",
+    "name": "NSDI 2018 · Vesper",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_netravali_vesper.pdf",
+    "pages": [
+      1,
+      19,
+      41,
+      62
+    ],
+    "structure": "从使用者感受追溯到可测量事件",
+    "pattern": "多个指标共享时间轴，标明起止事件和差异",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "体验 测量 时间 指标",
+    "avoid": "避免把时间点和时长混写",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 62,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/netravali-vesper",
+    "sha256": "90ad38dc2f683c15f7b5cd512df079a47b00f587df2eadc1fb5b116d5443e75b",
+    "pageCount": 78
+  },
+  {
+    "id": "ns23",
+    "theme": "academic",
+    "name": "NSDI 2018 · Battery-free HD Video Streaming",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_naderiparizi.pdf",
+    "pages": [
+      1,
+      7,
+      16,
+      24
+    ],
+    "structure": "先给功耗约束，再展示降低开销的路径",
+    "pattern": "将压缩步骤和实测开销合在一页，结论放图下",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "视频 能耗 压缩",
+    "avoid": "避免只报改善倍数",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 16,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/naderiparizi",
+    "sha256": "314a8d06218cc81b079b900439dedcc7984f8cb31a8a3ec009156479b17f713f",
+    "pageCount": 30
+  },
+  {
+    "id": "ns25",
+    "theme": "academic",
+    "name": "NSDI 2018 · Salsify",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/nsdi18_slides_fouladi.pdf",
+    "pages": [
+      1,
+      13,
+      28,
+      42
+    ],
+    "structure": "把两个相互制约的目标放进同一实验",
+    "pattern": "散点图直接标注代表方法，突出取舍方向",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "质量 延迟 权衡 视频",
+    "avoid": "避免在不同实验条件下比较点位",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 42,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/fouladi",
+    "sha256": "59bb36a480e741b9a0371211f4355f7069ac80db76b5f9fe5a3193050eeb984e",
+    "pageCount": 53
+  },
+  {
+    "id": "ns27",
+    "theme": "academic",
+    "name": "NSDI 2018 · Elastic Scaling of Stateful Network Functions",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/nsdi18_slides_woo_0.pdf",
+    "pages": [
+      1,
+      7,
+      16,
+      25
+    ],
+    "structure": "按框架模块逐项论证",
+    "pattern": "每节回到相同提纲，突出本节处理的环节",
+    "types": [
+      "list",
+      "text"
+    ],
+    "tags": "框架 弹性扩展 章节",
+    "avoid": "避免章节标题与提纲脱节",
+    "density": "sparse",
+    "recipe": "list",
+    "focus": 16,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/woo",
+    "sha256": "abd505cfd7736e77cac1b9725d87910064a8f013d04dc91757fbe4ba24bb1da7",
+    "pageCount": 31
+  },
+  {
+    "id": "ns29",
+    "theme": "academic",
+    "name": "NSDI 2018 · Copa",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/nsdi18_slides_arun.pdf",
+    "pages": [
+      1,
+      13,
+      30,
+      45
+    ],
+    "structure": "先解释切换条件，再展示切换前后表现",
+    "pattern": "沿时间轴划分区间，让短结论对应阶段",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "时序 拥塞 切换 性能",
+    "avoid": "避免只用整段平均值掩盖转折",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 45,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/arun",
+    "sha256": "56cda8ca7d21bfa2a1d1fe2269341117d160cd3e1774cdda1ac5f17143e1afba",
+    "pageCount": 56
+  },
+  {
+    "id": "ns30",
+    "theme": "academic",
+    "name": "NSDI 2018 · PCC Vivace",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/nsdi18_slides_dong.pdf",
+    "pages": [
+      1,
+      8,
+      17,
+      26
+    ],
+    "structure": "由设计要求导出可复现实验",
+    "pattern": "用图旁注释定位关键曲线和差值",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "在线学习 网络 实验对比",
+    "avoid": "避免把局部收益泛化为所有场景",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 17,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/dong",
+    "sha256": "3d584c659bb4797b5de09fdae489e595fd637d6aabbf881580d7d85c2427b592",
+    "pageCount": 33
+  },
+  {
+    "id": "os7",
+    "theme": "academic",
+    "name": "OSDI 2018 · Panorama",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_huang_0.pdf",
+    "pages": [
+      1,
+      21,
+      46,
+      70
+    ],
+    "structure": "以单个事件追溯检测过程",
+    "pattern": "上下对齐观测信号和操作时间线",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "观测 故障 时间线",
+    "avoid": "避免多条时间轴起点不同",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 70,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/huang",
+    "sha256": "b22c66d22b52ba64e29faf997ba5e1c5c869a19898f7e4088b047e5e4fad637b",
+    "pageCount": 87
+  },
+  {
+    "id": "os9",
+    "theme": "academic",
+    "name": "OSDI 2018 · Crash Consistency Testing",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/osdi18_slides_mohan.pdf",
+    "pages": [
+      1,
+      21,
+      46,
+      70
+    ],
+    "structure": "从研究样本提炼少数发现",
+    "pattern": "按研究对象组织表格，表下按证据顺序列结论",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "实证 样本 测试 统计",
+    "avoid": "避免用摘要重复所有表格值",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 70,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/mohan",
+    "sha256": "f930070ef80dcb6722acdb70f18b7c6c94a5d63113823156ebceb18918168118",
+    "pageCount": 87
+  },
+  {
+    "id": "os10",
+    "theme": "academic",
+    "name": "OSDI 2018 · Network-Partitioning Failures",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_alquraan.pdf",
+    "pages": [
+      1,
+      6,
+      13,
+      19
+    ],
+    "structure": "用一次可追踪的异常说明机制",
+    "pattern": "画出正常路径，再在分叉处标明异常后果",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "网络分区 故障 复现",
+    "avoid": "避免让异常路径与主路径混淆",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 13,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/alquraan",
+    "sha256": "e14a5dee65fe3b3bb743202b4c0c047a5c35d28179b84ac5e840b75fd01eb3f1",
+    "pageCount": 24
+  },
+  {
+    "id": "os12",
+    "theme": "academic",
+    "name": "OSDI 2018 · Biscuit",
+    "url": "https://files.usenix.org/s3fs-public/conference/protected-files/osdi18_slides_cutler.pdf",
+    "pages": [
+      1,
+      14,
+      31,
+      46
+    ],
+    "structure": "先问成本是否可接受，再给基准比较",
+    "pattern": "把比值放在原始数据旁，强调决定结论的一列",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "基准 操作系统 开销",
+    "avoid": "避免隐去对照组",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 46,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/cutler",
+    "sha256": "efbec9a510f7e21984594070c2297c44fb5261ed879b8788afeb22108b220519",
+    "pageCount": 58
+  },
+  {
+    "id": "os25",
+    "theme": "academic",
+    "name": "OSDI 2018 · CSPEC",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_chajed.pdf",
+    "pages": [
+      1,
+      17,
+      37,
+      55
+    ],
+    "structure": "用执行过程解释正确性条件",
+    "pattern": "程序片段与状态示意左右对齐，定位关键操作",
+    "types": [
+      "code",
+      "text"
+    ],
+    "tags": "并发 代码 状态",
+    "avoid": "避免粘贴与讨论无关的代码",
+    "density": "dense",
+    "recipe": "code",
+    "focus": 17,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/chajed",
+    "sha256": "a7f6c768ad3ae8f892e5e5b86a2b652bb4f806e32c231d4b02eb72db4a810b60",
+    "pageCount": 69
+  },
+  {
+    "id": "os42",
+    "theme": "academic",
+    "name": "OSDI 2018 · TVM",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_chen.pdf",
+    "pages": [
+      1,
+      26,
+      58,
+      88
+    ],
+    "structure": "用具体运算引出抽象优化问题",
+    "pattern": "等尺度并列若干数据块，突出变化的区域",
+    "types": [
+      "card-grid",
+      "image"
+    ],
+    "tags": "编译器 张量 优化",
+    "avoid": "避免用不同颜色表示同一对象",
+    "density": "dense",
+    "recipe": "grid",
+    "focus": 58,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/chen",
+    "sha256": "6c50adc78e7ab053be89d4555ede01c772a656c2dbb4a76ede002a1234917cc8",
+    "pageCount": 110
+  },
+  {
+    "id": "os43",
+    "theme": "academic",
+    "name": "OSDI 2018 · Gandiva",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_sivathanu.pdf",
+    "pages": [
+      1,
+      5,
+      10,
+      15
+    ],
+    "structure": "从资源利用问题过渡到微基准实验",
+    "pattern": "主图展示资源变化，侧栏分行解释不同区间",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "深度学习 调度 资源",
+    "avoid": "避免省略测试条件",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 15,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/xiao",
+    "sha256": "2f0e15fe88b6d786b5790dc293acc92ec7bbb2416731f13953152837ed7504c7",
+    "pageCount": 19
+  },
+  {
+    "id": "ns11",
+    "theme": "technology",
+    "name": "NSDI 2018 · Azure Accelerated Networking",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_firestone.pdf",
+    "pages": [
+      1,
+      8,
+      19,
+      28
+    ],
+    "structure": "以部署瓶颈引出硬件选择",
+    "pattern": "两种处理路径对称排布，在同一位置标明差异",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "硬件 选型 云计算",
+    "avoid": "避免把方案与结论分散到无关页面",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 19,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/firestone",
+    "sha256": "216b5a3ffacb55f79b116ddb3eeab3955446c16332905d274be5d2f237432219",
+    "pageCount": 35
+  },
+  {
+    "id": "ns15",
+    "theme": "technology",
+    "name": "NSDI 2018 · Balancing on the Edge",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_araujo.pdf",
+    "pages": [
+      1,
+      25,
+      55,
+      82
+    ],
+    "structure": "从生产需求追踪到实际分布",
+    "pattern": "曲线占主区，侧栏解释偏离预期的原因",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "负载均衡 异常 分布",
+    "avoid": "避免用单一均值代表长尾",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 82,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/araujo",
+    "sha256": "96cba7c247c14ee6e595e3295e8966d68129c379acc261adbe76151b28dbc6c0",
+    "pageCount": 103
+  },
+  {
+    "id": "ns40",
+    "theme": "technology",
+    "name": "NSDI 2018 · Odin",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_calder.pdf",
+    "pages": [
+      1,
+      9,
+      21,
+      31
+    ],
+    "structure": "从运行问题进入探测方案",
+    "pattern": "把平台、探测端和业务端放在一张系统图中，按路径解释",
+    "types": [
+      "architecture",
+      "flow"
+    ],
+    "tags": "监测 系统 架构 故障",
+    "avoid": "避免重复展示无关背景",
+    "density": "medium",
+    "recipe": "tree",
+    "focus": 21,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/calder",
+    "sha256": "111e52854c2b7c447af67253feb5555df3000893144b6dbc91a2edaad0a8953c",
+    "pageCount": 39
+  },
+  {
+    "id": "ns41",
+    "theme": "technology",
+    "name": "NSDI 2018 · Deepview",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_zhang-qiao.pdf",
+    "pages": [
+      1,
+      7,
+      15,
+      22
+    ],
+    "structure": "先给诊断流程，再对比识别效果",
+    "pattern": "将核心方法单独框出，图下解释不同指标的意义",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "效果 算法 准确率 对比",
+    "avoid": "避免只留最有利的一项指标",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 22,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/zhang-qiao",
+    "sha256": "ced1088382af7e196930a8f8ef289952281b88cbd619d002f262a2fafb7134c3",
+    "pageCount": 28
+  },
+  {
+    "id": "ns44",
+    "theme": "technology",
+    "name": "NSDI 2018 · PowerMan",
+    "url": "https://files.usenix.org/s3fs-public/cdn/nsdi18_slides_chen.pdf",
+    "pages": [
+      1,
+      8,
+      19,
+      28
+    ],
+    "structure": "从实物连接定位工程限制",
+    "pattern": "用简化的设备连线说明端点和传输方向",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "硬件 连接 设备 部署",
+    "avoid": "避免把设备照片当作无关装饰",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 19,
+    "source": "https://www.usenix.org/conference/nsdi18/presentation/chen-li",
+    "sha256": "b194dda37f8ef8dd2f5d350ef144ca6b9872e40f5b18385103e78e8640541909",
+    "pageCount": 35
+  },
+  {
+    "id": "os29",
+    "theme": "technology",
+    "name": "OSDI 2018 · Maelstrom",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_meza.pdf",
+    "pages": [
+      1,
+      9,
+      19,
+      29
+    ],
+    "structure": "从实际事件抽取关键工程能力",
+    "pattern": "深底关键页左侧一个概念，右侧说明其操作价值",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "依赖 运行 灾备",
+    "avoid": "避免把整篇操作手册搬上屏幕",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 19,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/veeraraghavan",
+    "sha256": "c3a8297c03051e28ce646bcb68e0bfbf14e60b6e0c4dea1f94ba60de20f8404c",
+    "pageCount": 36
+  },
+  {
+    "id": "os32",
+    "theme": "technology",
+    "name": "OSDI 2018 · Pocket",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_klimovic.pdf",
+    "pages": [
+      1,
+      7,
+      15,
+      22
+    ],
+    "structure": "从临时存储需求推导系统分工",
+    "pattern": "上层摆控制组件，下层对齐执行节点",
+    "types": [
+      "architecture",
+      "flow"
+    ],
+    "tags": "存储 架构 云服务",
+    "avoid": "避免同级节点大小随意",
+    "density": "medium",
+    "recipe": "tree",
+    "focus": 15,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/klimovic",
+    "sha256": "572b615d333408492caaf6574bdf877788c771c6db9de8a0bef938f9cb583c40",
+    "pageCount": 28
+  },
+  {
+    "id": "os45",
+    "theme": "technology",
+    "name": "OSDI 2018 · Splinter",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_kulkarni.pdf",
+    "pages": [
+      1,
+      13,
+      30,
+      45
+    ],
+    "structure": "先给整体视图，再放大关键接口",
+    "pattern": "系统图占主区，侧栏分行说明参与方和职责",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "存储 服务 租户",
+    "avoid": "避免图与说明对不上",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 13,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/kulkarni",
+    "sha256": "1f8b2be3da07145364f0d79f124e14a16f5fad6e5a3634f821035ab5f70b340a",
+    "pageCount": 56
+  },
+  {
+    "id": "os54",
+    "theme": "technology",
+    "name": "OSDI 2018 · DS2 Scaling Decisions",
+    "url": "https://files.usenix.org/s3fs-public/cdn/osdi18_slides_kalavri.pdf",
+    "pages": [
+      1,
+      16,
+      34,
+      52
+    ],
+    "structure": "用生产负载检验扩展策略",
+    "pattern": "以负载变化曲线为主，逐点说明响应时间差异",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "自动扩缩容 性能 验证",
+    "avoid": "避免混用负载与响应指标",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 52,
+    "source": "https://www.usenix.org/conference/osdi18/presentation/kalavri",
+    "sha256": "1941ac0e2513e62f5d1754d7455949c06fbb117e6f229e14e72f6c7179eace07",
+    "pageCount": 65
+  },
+  {
+    "id": "sr3",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Implementing SLOs for a New Service",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides__lawson.pdf",
+    "pages": [
+      1,
+      6,
+      12,
+      18
+    ],
+    "structure": "由用户体验倒推服务指标",
+    "pattern": "每个实施阶段用动作标题和少量可检查的任务",
+    "types": [
+      "list",
+      "text"
+    ],
+    "tags": "上线 指标 服务目标",
+    "avoid": "避免只有目标没有执行步骤",
+    "density": "sparse",
+    "recipe": "list",
+    "focus": 12,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/lawson",
+    "sha256": "79e8b5c2175770da66a88aeecfa9f3755888c213e47306e47a638afdd44d19fe",
+    "pageCount": 23
+  },
+  {
+    "id": "sr5",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Monitoring Black Box Endpoints",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_wieczorek.pdf",
+    "pages": [
+      1,
+      8,
+      19,
+      28
+    ],
+    "structure": "从监测规模过渡到操作界面",
+    "pattern": "放大产品界面中承担任务的区域，标题说明用户能看到什么",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "监控 界面 原型 演示",
+    "avoid": "避免缩小整个仪表盘",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 19,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/wieczorek",
+    "sha256": "df321d54c8e24e8d1c440f7209e6213417bfd2b92ba15f2f838b26f878ac40f2",
+    "pageCount": 35
+  },
+  {
+    "id": "sr7",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Aperture",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_oanta.pdf",
+    "pages": [
+      1,
+      8,
+      17,
+      26
+    ],
+    "structure": "先提出连接规模问题，再演示机制",
+    "pattern": "主图区突出变化范围，旁栏解释触发条件",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "负载均衡 算法 动态",
+    "avoid": "避免没有图例的多重色环",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 26,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/oanta",
+    "sha256": "8e69366b4355a39dbb38c0bed6d12930fa3ac7d826b1faaa9d4247bb6c829965",
+    "pageCount": 32
+  },
+  {
+    "id": "sr8",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Capacity Prediction in External Services",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_kraus.pdf",
+    "pages": [
+      1,
+      4,
+      10,
+      14
+    ],
+    "structure": "从数据采集走到预测验证",
+    "pattern": "将预测与观测叠在同一时间轴，标题指出验证任务",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "容量 预测 效果",
+    "avoid": "避免用不同横轴对齐趋势",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 14,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/kraus",
+    "sha256": "9f7314b9e9ec994e73e0e1c293c6119b9bfd49f29f133f1c2871b132ebe7aca6",
+    "pageCount": 18
+  },
+  {
+    "id": "sr14",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Testing in Production at Scale",
+    "url": "https://files.usenix.org/s3fs-public/cdn/srecon19americas_slides_gud.pdf",
+    "pages": [
+      1,
+      6,
+      13,
+      20
+    ],
+    "structure": "先给规模挑战，再解释隔离方案",
+    "pattern": "用少量约束搭配分支示意图，强调受影响的节点",
+    "types": [
+      "architecture",
+      "flow"
+    ],
+    "tags": "架构 测试 隔离 环境",
+    "avoid": "避免让所有节点都抢占视觉重点",
+    "density": "medium",
+    "recipe": "tree",
+    "focus": 13,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/gud",
+    "sha256": "33e4c901e0c0eecb63c0da259f91990e025a9cab61e740374f22f6fb3577aa1f",
+    "pageCount": 25
+  },
+  {
+    "id": "sr23",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Migrating a Monolith to the Cloud",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_govande.pdf",
+    "pages": [
+      1,
+      14,
+      31,
+      46
+    ],
+    "structure": "用实测反例说明为什么还要迁移",
+    "pattern": "先给一句反直觉判断，再放单一证据图",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "迁移 指标 决策 上云",
+    "avoid": "避免省略指标的观察窗口",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 31,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/govande",
+    "sha256": "f74b9ff2e385003878616c7c489a0bc401a634cba5ac1db41be255e86ee0d415",
+    "pageCount": 58
+  },
+  {
+    "id": "sr39",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Madaari",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_raina.pdf",
+    "pages": [
+      1,
+      6,
+      14,
+      21
+    ],
+    "structure": "从一次实验讲到持续反馈",
+    "pattern": "用横向步骤表示执行路径，回路单独说明",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "稳定性 故障 实验 迭代",
+    "avoid": "避免把循环过程说成一次性交付",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 14,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/raina",
+    "sha256": "32f33cb69b01644d5dec77821018ecee1e536a21e2135d0e72ffcbee949f106c",
+    "pageCount": 26
+  },
+  {
+    "id": "sr40",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · The 1k SRE Project",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_rath.pdf",
+    "pages": [
+      1,
+      3,
+      7,
+      11
+    ],
+    "structure": "先盘点团队职责，再区分自动化范围",
+    "pattern": "两栏对齐人工工作和自动化动作",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "自动化 交付 边界",
+    "avoid": "避免把尚未实现的功能列成成果",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 7,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/rath",
+    "sha256": "eaca5974477c9f589a1f4473c1792b4aa9c670e428f546226b38bd6502014976",
+    "pageCount": 14
+  },
+  {
+    "id": "sr47",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Operational Health of Cloud Accounts",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_walls.pdf",
+    "pages": [
+      1,
+      4,
+      8,
+      12
+    ],
+    "structure": "先交代演进路线，再展示可复制场景",
+    "pattern": "深底分组列出应用场景，每组说明操作与结果",
+    "types": [
+      "card-grid",
+      "image"
+    ],
+    "tags": "云平台 自动化 场景",
+    "avoid": "避免用无意义图标填满版面",
+    "density": "dense",
+    "recipe": "grid",
+    "focus": 12,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/walls",
+    "sha256": "6ea234edee4e41e6595b93d2002a6961ceb8f8f2cc0ad2a6b49cc265c10fdeb3",
+    "pageCount": 15
+  },
+  {
+    "id": "sr48",
+    "theme": "technology",
+    "name": "SREcon Americas 2019 · Designing Resilient Data Pipelines",
+    "url": "https://files.usenix.org/s3fs-public/cdn/sre19amer_slides_bolin.pdf",
+    "pages": [
+      1,
+      7,
+      15,
+      23
+    ],
+    "structure": "由真实业务需求定义可靠性约束",
+    "pattern": "用一行一个场景的表格对应输入、依赖与时限",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "数据管道 业务 需求",
+    "avoid": "避免把场景和约束拆成两份清单",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 7,
+    "source": "https://www.usenix.org/conference/srecon19americas/presentation/bolin",
+    "sha256": "a7ef5426804180753ca0af7060501f7abeaf0ab6b9d827ef1063c88825033153",
+    "pageCount": 29
+  },
+  {
+    "id": "uc23",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · All-Optical Logic Device",
+    "url": "https://networks.cs.ucdavis.edu/presentation2019/Ying_Dec_20_2019.pdf",
+    "pages": [
+      1,
+      4,
+      8,
+      12
+    ],
+    "structure": "围绕一个器件验证一项现象",
+    "pattern": "把输入输出波形按时间对齐，图下说明观察到的变化",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "实验 信号 波形",
+    "avoid": "避免把不同时间段误作同步",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 8,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "c346690e991e5151f1156687c44cf62d25b03aced8fa43959397eed689f970fa",
+    "pageCount": 15
+  },
+  {
+    "id": "uc24",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Logical Topology Mapping",
+    "url": "https://networks.cs.ucdavis.edu/presentation2019/Giap_Dec_20.pdf",
+    "pages": [
+      1,
+      3,
+      6,
+      10
+    ],
+    "structure": "先看实际结构，再抽象成逻辑关系",
+    "pattern": "并排给出抽象图和原图，保留对应节点",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "拓扑 映射 模型",
+    "avoid": "避免省略对应关系",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 6,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "4f76c438eb6600442b83eed5e964fb42f49691767783ff72137cddf9a3987ccb",
+    "pageCount": 12
+  },
+  {
+    "id": "uc27",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Slice-Aware Service Restoration",
+    "url": "https://networks.cs.ucdavis.edu/presentation2019/Sifat_Dec_6_2019.pdf",
+    "pages": [
+      1,
+      4,
+      9,
+      14
+    ],
+    "structure": "从故障场景引出仿真设定",
+    "pattern": "用一张拓扑图交代实验环境，强调与本次讨论有关的节点",
+    "types": [
+      "architecture",
+      "flow"
+    ],
+    "tags": "仿真 网络 设置",
+    "avoid": "避免混入无关实现细节",
+    "density": "medium",
+    "recipe": "tree",
+    "focus": 14,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "def9959fcd0be5beed7e57937a57818292239ecb6384c9a151ef81d234250863",
+    "pageCount": 17
+  },
+  {
+    "id": "uc47",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Reliable Slicing",
+    "url": "https://networks.cs.ucdavis.edu/presentation2019/AndreaJuly3.pdf",
+    "pages": [
+      1,
+      9,
+      20,
+      30
+    ],
+    "structure": "每次只讨论一个可靠性机制",
+    "pattern": "一句策略说明放在图上方，让主图解释路径",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "策略 保护 路径",
+    "avoid": "避免同时引入多个新机制",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 20,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "1fbbafe344558ed846c3d8e2c48303d8c860269879bf6762747be8a5368517d4",
+    "pageCount": 38
+  },
+  {
+    "id": "uc51",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Crosstalk-Aware Lightpath Provisioning",
+    "url": "https://networks.cs.ucdavis.edu/presentation2019/Andrea_June07.pdf",
+    "pages": [
+      1,
+      7,
+      15,
+      23
+    ],
+    "structure": "先说观察结果，再回看曲线",
+    "pattern": "结论在上，比较图下方保留试验条件",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "结果 曲线 对照",
+    "avoid": "避免图例挤占数据区域",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 23,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "6ac17287e92251293ac5f1c0a1f204e1d22f562983f402979bcc61a0c162e051",
+    "pageCount": 29
+  },
+  {
+    "id": "uc121",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Paper Survey · Netflix and Multi-CDN Delivery",
+    "url": "https://networks.cs.ucdavis.edu/presentation2018/YSLee-01-19-2018.pdf",
+    "pages": [
+      1,
+      3,
+      7,
+      11
+    ],
+    "structure": "以论文中的一个工程问题串起阅读笔记",
+    "pattern": "用简短问题和论文中的一项证据并排展开",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "论文阅读 内容分发 讨论",
+    "avoid": "避免把论文摘要原样贴出",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 11,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "ea8effd9506cd5138f47eb8a996157ac05ebca337703e3a1806171a564d53734",
+    "pageCount": 14
+  },
+  {
+    "id": "uc123",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Content Fragmentation",
+    "url": "https://networks.cs.ucdavis.edu/presentation2018/Yu-01-12-2018.pdf",
+    "pages": [
+      1,
+      4,
+      8,
+      13
+    ],
+    "structure": "以一组方案的差异提出讨论",
+    "pattern": "柱状图占主位，只在下方保留比较条件",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "节能 方案 实验",
+    "avoid": "避免对每根柱子逐一复述",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 13,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "90418ad72037e078e801e8850d5801c47b1171639fb1ee23bacf0be689d4c7a2",
+    "pageCount": 16
+  },
+  {
+    "id": "uc125",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Virtual Mobile Core Placement",
+    "url": "https://networks.cs.ucdavis.edu/presentation2018/Gupta-01-05-2018.pdf",
+    "pages": [
+      1,
+      6,
+      14,
+      22
+    ],
+    "structure": "固定输入，仅改变放置方案",
+    "pattern": "平行排列两条操作路径，对齐共同节点",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "链路 放置 路径",
+    "avoid": "避免两行使用相反的阅读方向",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 14,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "f56cf85096be290ed15012f4f6a5edd057439ef884bbd43a226deecdd1fccf6d",
+    "pageCount": 27
+  },
+  {
+    "id": "uc126",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Robust Control Plane",
+    "url": "https://networks.cs.ucdavis.edu/presentation2018/Rafael-01-05-2018.pdf",
+    "pages": [
+      1,
+      6,
+      14,
+      22
+    ],
+    "structure": "用单个例子讨论影响范围",
+    "pattern": "主图标记受影响区域，一旁解释关键边界",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "故障 范围 风险",
+    "avoid": "避免覆盖整张图的高饱和填色",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 22,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "3098df2ba905dfb2cbd487f8a9a3b18300e44529770045f9576bdfe0c83f73bc",
+    "pageCount": 27
+  },
+  {
+    "id": "uc137",
+    "theme": "minimal",
+    "name": "UC Davis NetLab · Innovations in Edge Computing",
+    "url": "https://networks.cs.ucdavis.edu/presentation2017/Sabidur-11-03-2017.pdf",
+    "pages": [
+      1,
+      5,
+      11,
+      16
+    ],
+    "structure": "用问题引导小组讨论现有方案的局限",
+    "pattern": "问句作标题，少量短条目区分不同限制",
+    "types": [
+      "list",
+      "text"
+    ],
+    "tags": "选题 讨论 局限 边缘计算",
+    "avoid": "避免把每个条目写成长段",
+    "density": "sparse",
+    "recipe": "list",
+    "focus": 5,
+    "source": "https://networks.cs.ucdavis.edu/FridayGroupMeeting.html",
+    "sha256": "5a52a8486e587ca9d3b508e61efdb11041d8ad48b23f269c928b9f003107cfa3",
+    "pageCount": 20
+  },
+  {
+    "id": "cm0",
+    "theme": "minimal",
+    "name": "CMU 11-785 · Backpropagation",
+    "url": "https://www.cs.cmu.edu/~bhiksha/courses/deeplearning/Spring.2018/www/slides/lec4.learning.pdf",
+    "pages": [
+      1,
+      45,
+      100,
+      151
+    ],
+    "structure": "从停止条件进入计算过程",
+    "pattern": "公式旁放一个简单示意，说明何时满足条件",
+    "types": [
+      "formula",
+      "text"
+    ],
+    "tags": "反向传播 收敛 梯度",
+    "avoid": "避免省略变量含义",
+    "density": "dense",
+    "recipe": "formula",
+    "focus": 45,
+    "source": "https://www.cs.cmu.edu/~bhiksha/courses/deeplearning/Spring.2018/www/",
+    "sha256": "e8328a2ef3ca9d96ce9a20cda0e789cea2f99ff83299dfa67d00059860f0108e",
+    "pageCount": 189
+  },
+  {
+    "id": "cm2",
+    "theme": "minimal",
+    "name": "CMU 11-785 · Training Neural Networks · Optimization",
+    "url": "https://www.cs.cmu.edu/~bhiksha/courses/deeplearning/Spring.2018/www/slides/lec6.stochastic_gradient.pdf",
+    "pages": [
+      1,
+      47,
+      103,
+      156
+    ],
+    "structure": "固定模型观察样本变化",
+    "pattern": "单图对比拟合曲线，下方只解释一个差异",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "样本 过拟合 训练",
+    "avoid": "避免同时改变多项实验条件",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 47,
+    "source": "https://www.cs.cmu.edu/~bhiksha/courses/deeplearning/Spring.2018/www/",
+    "sha256": "c2af81fe11ddf839cfec8436c2eb14a6cfb21b7852f3497c07262b4b7b6b5309",
+    "pageCount": 195
+  },
+  {
+    "id": "st1",
+    "theme": "minimal",
+    "name": "Stanford CS231n 2017 · Image Classification Pipeline",
+    "url": "https://cs231n.stanford.edu/slides/2017/cs231n_2017_lecture2.pdf",
+    "pages": [
+      1,
+      15,
+      32,
+      49
+    ],
+    "structure": "同一样本换一种度量，比较输出",
+    "pattern": "两个结果共享尺度，分别标明唯一变化的参数",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "分类 距离 参数",
+    "avoid": "避免比较不同样本",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 32,
+    "source": "https://cs231n.stanford.edu/2017/syllabus.html",
+    "sha256": "228578c089db6edcbb4668bba66878890205fe3c6aa7b917d83066e9139c5628",
+    "pageCount": 61
+  },
+  {
+    "id": "st2",
+    "theme": "minimal",
+    "name": "Stanford CS231n 2017 · Loss Functions and Optimization",
+    "url": "https://cs231n.stanford.edu/slides/2017/cs231n_2017_lecture3.pdf",
+    "pages": [
+      1,
+      20,
+      45,
+      68
+    ],
+    "structure": "从单个输入逐步展开数值计算",
+    "pattern": "按计算顺序排列中间量，保留原始类别顺序",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "损失 函数 优化 计算",
+    "avoid": "避免跳过影响结论的中间步骤",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 45,
+    "source": "https://cs231n.stanford.edu/2017/syllabus.html",
+    "sha256": "1df7beeb3297935433ead0f26fb57b8af87e4330c96fe7d1c2a580c9d00f6393",
+    "pageCount": 85
+  },
+  {
+    "id": "st7",
+    "theme": "minimal",
+    "name": "Stanford CS231n 2017 · Convolutional Neural Networks",
+    "url": "https://cs231n.stanford.edu/slides/2017/cs231n_2017_lecture5.pdf",
+    "pages": [
+      1,
+      19,
+      41,
+      62
+    ],
+    "structure": "用一层网络说明尺寸变化",
+    "pattern": "输入和输出分置两端，算子居中并注明尺寸",
+    "types": [
+      "architecture",
+      "flow"
+    ],
+    "tags": "卷积 张量 维度",
+    "avoid": "避免堆叠整网参数",
+    "density": "medium",
+    "recipe": "tree",
+    "focus": 41,
+    "source": "https://cs231n.stanford.edu/2017/syllabus.html",
+    "sha256": "65924c704c8fa8e36d7850f7fb19a5ef04861a724bf4c48821ec95c3848a4bdb",
+    "pageCount": 78
+  },
+  {
+    "id": "st12",
+    "theme": "minimal",
+    "name": "Stanford CS231n 2017 · Deep Learning Software",
+    "url": "https://cs231n.stanford.edu/slides/2017/cs231n_2017_lecture8.pdf",
+    "pages": [
+      1,
+      38,
+      84,
+      127
+    ],
+    "structure": "围绕一小段实现解释一个操作",
+    "pattern": "只展示与问题相关的代码，旁边说明关键行作用",
+    "types": [
+      "code",
+      "text"
+    ],
+    "tags": "代码 示例 计算图",
+    "avoid": "避免展示全部训练脚本",
+    "density": "dense",
+    "recipe": "code",
+    "focus": 84,
+    "source": "https://cs231n.stanford.edu/2017/syllabus.html",
+    "sha256": "9be58581989e13c49b001ad652bab52b199f525d95bb67107a4c7e00c63e62e1",
+    "pageCount": 159
+  },
+  {
+    "id": "st13",
+    "theme": "minimal",
+    "name": "Stanford CS231n 2017 · CNN Architectures",
+    "url": "https://cs231n.stanford.edu/slides/2017/cs231n_2017_lecture9.pdf",
+    "pages": [
+      1,
+      24,
+      54,
+      81
+    ],
+    "structure": "以原始模块为基线解释一次改进",
+    "pattern": "对齐两个模块的输入输出，突出新增路径",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "架构 模块 改进 消融",
+    "avoid": "避免对照图中同时更换布局和名称",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 54,
+    "source": "https://cs231n.stanford.edu/2017/syllabus.html",
+    "sha256": "683411d30e950edcd3361b696094ddc0413fa5354a4b323d9e33137eacc95f18",
+    "pageCount": 101
+  },
+  {
+    "id": "st15",
+    "theme": "minimal",
+    "name": "Stanford CS231n 2017 · Recurrent Neural Networks",
+    "url": "https://cs231n.stanford.edu/slides/2017/cs231n_2017_lecture10.pdf",
+    "pages": [
+      1,
+      25,
+      56,
+      84
+    ],
+    "structure": "用少量时间步讲清状态传递",
+    "pattern": "横向展开重复单元，统一标识输入和输出",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "序列 循环网络 状态",
+    "avoid": "避免无限延伸时间步",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 25,
+    "source": "https://cs231n.stanford.edu/2017/syllabus.html",
+    "sha256": "77daa89d148772242e9e9d6fe7c802f9de78dc0ce46c26e9361cdc64d3fb009d",
+    "pageCount": 105
+  },
+  {
+    "id": "dd1",
+    "theme": "defense",
+    "name": "UIUC · Distance Flows and Medial Axis",
+    "url": "https://www.cs.toronto.edu/~sadri/presentations/PhD-Defense.pdf",
+    "pages": [
+      1,
+      38,
+      85,
+      128
+    ],
+    "structure": "先建立几何直觉，再过渡到判定条件",
+    "pattern": "左右对照平面构造与曲面解释，沿用同一符号",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "几何 定义 拓扑",
+    "avoid": "避免两图使用不一致的标记",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 38,
+    "sha256": "f29eb4a98a885cbdd619a05e6fda928d75fb5400dcf4ac79eef934476acfa6f2",
+    "pageCount": 160
+  },
+  {
+    "id": "dd2",
+    "theme": "defense",
+    "name": "UCLA · Opportunistic Memory Systems",
+    "url": "https://nanocad.ee.ucla.edu/wp-content/papercite-data/ppt/phdth7_slides.pdf",
+    "pages": [
+      1,
+      33,
+      74,
+      111
+    ],
+    "structure": "从故障分类推进到恢复效果",
+    "pattern": "用一栏列出故障条件，另一栏展示各条件的结果",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "硬件 可靠性 性能",
+    "avoid": "避免遗漏实验基线",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 33,
+    "sha256": "1cb670ce435056f0616d3035ae5b4efc80e4693590948cbe632d7a6da865ac57",
+    "pageCount": 139
+  },
+  {
+    "id": "dd4",
+    "theme": "defense",
+    "name": "CMU · Session-Typed Concurrent Contracts",
+    "url": "https://www.cs.vassar.edu/~hgommerstadt/talks/defense_talk_2019.pdf",
+    "pages": [
+      1,
+      24,
+      54,
+      81
+    ],
+    "structure": "先演示一次请求，再说明约束",
+    "pattern": "把参与者放在稳定位置，箭头上只写动作",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "交互 合同 并发 协议",
+    "avoid": "避免同时展示多个未解释的分支",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 24,
+    "sha256": "0a6510e65d9bd942d95141f4dfc925535fc595ee535253bc147356dd0a5b92cd",
+    "pageCount": 101
+  },
+  {
+    "id": "dd5",
+    "theme": "defense",
+    "name": "Columbia · Analytical Query Execution",
+    "url": "https://www.cs.columbia.edu/~orestis/thesisslides.pdf",
+    "pages": [
+      1,
+      20,
+      43,
+      66
+    ],
+    "structure": "由算法原理进入硬件实验",
+    "pattern": "堆叠柱分解执行开销，右侧只保留关键差异",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "查询 加速 数据库 开销",
+    "avoid": "避免把总耗时和分项混作同一口径",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 66,
+    "sha256": "4c5521ea6a851ebb3d4d53344fb981bf130ca107f543bea832c306299484df68",
+    "pageCount": 82
+  },
+  {
+    "id": "dd6",
+    "theme": "defense",
+    "name": "UCF · On-Orbit Calibration",
+    "url": "https://www.cecs.ucf.edu/cfrsl/team/spencer_farrar/PhD_Defense.pdf",
+    "pages": [
+      1,
+      36,
+      80,
+      120
+    ],
+    "structure": "先说明校准变量，再按条件分组检查",
+    "pattern": "多幅小图对齐坐标，集中放置共用图例",
+    "types": [
+      "card-grid",
+      "image"
+    ],
+    "tags": "校准 遥感 传感器 热图",
+    "avoid": "避免各子图色标不统一",
+    "density": "dense",
+    "recipe": "grid",
+    "focus": 80,
+    "sha256": "f7be984bb9d28c23af781c29422171bb20a454aa1e399551574926ad62aa4404",
+    "pageCount": 150
+  },
+  {
+    "id": "dd8",
+    "theme": "defense",
+    "name": "Stanford · Data-Driven Modeling and Control",
+    "url": "https://web.stanford.edu/group/sisl/public/defense_morton.pdf",
+    "pages": [
+      1,
+      20,
+      45,
+      67
+    ],
+    "structure": "将模型假设与可观测量对应",
+    "pattern": "时域和频域并置，图下一句解释验证结果",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "流体 模拟 预测 时序",
+    "avoid": "避免只给曲线不交代物理量",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 67,
+    "sha256": "cf85a976158e12d628b37e5bbfcb9aa25cbad053e5619c5c0f3e51705964e446",
+    "pageCount": 84
+  },
+  {
+    "id": "dd9",
+    "theme": "defense",
+    "name": "Stanford · Validating Autonomous Systems",
+    "url": "https://web.stanford.edu/group/sisl/public/defense_koren.pdf",
+    "pages": [
+      1,
+      21,
+      46,
+      70
+    ],
+    "structure": "每章以一个验证问题衔接下一章",
+    "pattern": "在固定章节导航上方绘制状态转移路径",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "仿真 验证 算法 路线",
+    "avoid": "避免用颜色同时表达多套含义",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 46,
+    "sha256": "81eeb8722cc69666774c0ed991418ca682590ad7eb2da7e65e8bee0816d0035b",
+    "pageCount": 87
+  },
+  {
+    "id": "dd11",
+    "theme": "defense",
+    "name": "Stanford · Stratigraphy and Provenance",
+    "url": "https://spodds2.sites.stanford.edu/sites/g/files/sbiybj25641/files/media/file/malkowski_thesis_defense_april_2016_spodds_website.pdf",
+    "pages": [
+      1,
+      12,
+      28,
+      42
+    ],
+    "structure": "从现场范围缩小到采样证据",
+    "pattern": "地图占主区，旁列采样依据和位置",
+    "types": [
+      "chart",
+      "image",
+      "slide-two-col"
+    ],
+    "tags": "地质 地图 采样 调查",
+    "avoid": "避免省略方位及比例信息",
+    "density": "medium",
+    "recipe": "side",
+    "focus": 12,
+    "sha256": "a4a1c60378f127c7ec1c8696d9bb192a9a7e3d9829cfa07e2d12afde15c525db",
+    "pageCount": 52
+  },
+  {
+    "id": "dd12",
+    "theme": "defense",
+    "name": "Stanford · Structured Cooperative Multi-Agent Coordination",
+    "url": "https://web.stanford.edu/group/sisl/public/defense-li.pdf",
+    "pages": [
+      1,
+      13,
+      29,
+      44
+    ],
+    "structure": "由既有方法的不足引出新模型",
+    "pattern": "公式条件与对应的图结构成对呈现",
+    "types": [
+      "slide-two-col",
+      "image"
+    ],
+    "tags": "协作 多智能体 注意力",
+    "avoid": "避免引入未定义的符号",
+    "density": "sparse",
+    "recipe": "pair",
+    "focus": 29,
+    "sha256": "c4c7ba953c06d8e935f2a0853ea406097f7509e3ed07fc852e5f650768e4461c",
+    "pageCount": 55
+  },
+  {
+    "id": "dd13",
+    "theme": "defense",
+    "name": "Stanford · Algorithms for Black-Box Safety Validation",
+    "url": "https://web.stanford.edu/group/sisl/public/defense_corso.pdf",
+    "pages": [
+      1,
+      10,
+      22,
+      33
+    ],
+    "structure": "先说明系统边界，再定义评估问题",
+    "pattern": "框图区分环境和系统，箭头标明输入输出",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "建模 系统 边界 验证",
+    "avoid": "避免只列模块名称",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 10,
+    "sha256": "8acc33187801b7a0462c7b4cb3eddcdd1f585b1fda76843708276690369e20be",
+    "pageCount": 41
+  },
+  {
+    "id": "dd14",
+    "theme": "defense",
+    "name": "Stanford · Extending Neural Network Verification",
+    "url": "https://web.stanford.edu/group/sisl/public/defense_sidrane.pdf",
+    "pages": [
+      1,
+      18,
+      39,
+      59
+    ],
+    "structure": "每项贡献以相同结构收束",
+    "pattern": "先列问题和方法，再让结果图回答问题",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "贡献 神经网络 章节总结",
+    "avoid": "避免各章节总结粒度不一",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 39,
+    "sha256": "a393a61791941802a135dd6f919ae13a8f32fa13868305fdb1075e6561ec8b1f",
+    "pageCount": 74
+  },
+  {
+    "id": "dd15",
+    "theme": "defense",
+    "name": "Texas A&M · Search for Supersymmetry",
+    "url": "https://tobackhome.physics.tamu.edu/theses_etc/Defense_Eunsin.pdf",
+    "pages": [
+      1,
+      16,
+      34,
+      52
+    ],
+    "structure": "从观测信号过渡到背景排除",
+    "pattern": "并列原始分布与对照分布，下方解释筛选依据",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "物理 噪声 筛选 分布",
+    "avoid": "避免省略筛选条件",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 52,
+    "sha256": "f3d0a67db67793799631490633868906befccb98d1ad30cca8b93f7d3cbe742c",
+    "pageCount": 65
+  },
+  {
+    "id": "pu8",
+    "theme": "defense",
+    "name": "Purdue · Atomistic Modeling of Graphene",
+    "url": "https://engineering.purdue.edu/gekcogrp/publications/theses/MS_11_Junzhe_Geng_defense.pdf",
+    "pages": [
+      1,
+      8,
+      18,
+      27
+    ],
+    "structure": "先定义共同对象，再比较不同改造方案",
+    "pattern": "中心对象关联四类变化，每类配短标签",
+    "types": [
+      "card-grid",
+      "image"
+    ],
+    "tags": "材料 石墨烯 结构 方案",
+    "avoid": "避免把并列方案误画成时间线",
+    "density": "dense",
+    "recipe": "grid",
+    "focus": 8,
+    "source": "https://engineering.purdue.edu/gekcogrp/publications/theses/",
+    "sha256": "34051522a6dfede914596c75fd1309585dc6aca60ab657d83e49017802a45188",
+    "pageCount": 34
+  },
+  {
+    "id": "pu10",
+    "theme": "defense",
+    "name": "Purdue · Superlattice Steep Transistors",
+    "url": "https://engineering.purdue.edu/gekcogrp/publications/theses/MS_12_Pengyu_Long_defense.pdf",
+    "pages": [
+      1,
+      8,
+      19,
+      28
+    ],
+    "structure": "从器件设计推进到参数敏感性",
+    "pattern": "单图呈现参数变化，图下单列设计建议",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "参数 敏感性 晶体管",
+    "avoid": "避免混合多个自变量",
+    "density": "medium",
+    "recipe": "below",
+    "focus": 28,
+    "source": "https://engineering.purdue.edu/gekcogrp/publications/theses/",
+    "sha256": "c8e34c0dd6e96d8da26f6ea7ee3f0fe087d2d21b8034f64d40aa497d5b694e2f",
+    "pageCount": 35
+  },
+  {
+    "id": "pu34",
+    "theme": "defense",
+    "name": "Purdue · Hybrid Atomistic and Empirical Modeling",
+    "url": "https://engineering.purdue.edu/gekcogrp/publications/theses/PhD_18_2015_Matthias_Tan_defense.pdf",
+    "pages": [
+      1,
+      24,
+      52,
+      78
+    ],
+    "structure": "把复杂方法拆成连续阶段",
+    "pattern": "阶段标题排成一行，每步下方给出产物",
+    "types": [
+      "flow",
+      "architecture"
+    ],
+    "tags": "方法 建模 量子 过程",
+    "avoid": "避免阶段缺少衔接",
+    "density": "sparse",
+    "recipe": "flow",
+    "focus": 24,
+    "source": "https://engineering.purdue.edu/gekcogrp/publications/theses/",
+    "sha256": "41db3d32b7fbcea3dba85b7ad90461c6514ffb62cdd92528becafb0c15b28ec3",
+    "pageCount": 98
+  },
+  {
+    "id": "pu40",
+    "theme": "defense",
+    "name": "Purdue · Tight Binding Parameterization",
+    "url": "https://engineering.purdue.edu/gekcogrp/publications/theses/PhD_21_2015_Yaohua_Tan_defense.pdf",
+    "pages": [
+      1,
+      18,
+      40,
+      61
+    ],
+    "structure": "围绕研究任务定位当前章节",
+    "pattern": "多章共享同一清单，每次只强调当前项",
+    "types": [
+      "list",
+      "text"
+    ],
+    "tags": "目录 路线 章节 研究任务",
+    "avoid": "避免每章重排目录",
+    "density": "sparse",
+    "recipe": "list",
+    "focus": 40,
+    "source": "https://engineering.purdue.edu/gekcogrp/publications/theses/",
+    "sha256": "4020de3d4a7a109ef8afe3c73fd07dde786d2eef2eea532d580eefbb5c3c289f",
+    "pageCount": 76
+  },
+  {
+    "id": "pu46",
+    "theme": "defense",
+    "name": "Purdue · Low Power Transistors and Quantum Physics",
+    "url": "https://engineering.purdue.edu/gekcogrp/publications/theses/PhD_24_FanChecn_Defense_v3.pdf",
+    "pages": [
+      1,
+      16,
+      36,
+      54
+    ],
+    "structure": "从器件选择落到方案取舍",
+    "pattern": "按指标对齐两种候选方案，标明取舍依据",
+    "types": [
+      "chart",
+      "table",
+      "metrics"
+    ],
+    "tags": "评价 对照 低功耗 方案",
+    "avoid": "避免只靠色块区分优劣",
+    "density": "medium",
+    "recipe": "above",
+    "focus": 54,
+    "source": "https://engineering.purdue.edu/gekcogrp/publications/theses/",
+    "sha256": "f2ed2daae307865cd67c4a1f1fd4816b618c3acf4068adc92e59115ade2fbb26",
+    "pageCount": 67
+  },
+  {
+    "id": "pu50",
+    "theme": "defense",
+    "name": "Purdue · Multi-Electron Interactions for Quantum Logic",
+    "url": "https://engineering.purdue.edu/gekcogrp/publications/theses/PhD_26_ArchanaTankasala_defense.pdf",
+    "pages": [
+      1,
+      14,
+      32,
+      48
+    ],
+    "structure": "由总目标分解出各研究分支",
+    "pattern": "树状提纲分层连接子问题和验证任务",
+    "types": [
+      "architecture",
+      "flow"
+    ],
+    "tags": "提纲 层级 研究框架",
+    "avoid": "避免把章节树压成一长串标题",
+    "density": "medium",
+    "recipe": "tree",
+    "focus": 48,
+    "source": "https://engineering.purdue.edu/gekcogrp/publications/theses/",
+    "sha256": "c6994c0bf30120b56532159bfbc23a657a80a09e6cbc7b013d88a37071784660",
+    "pageCount": 60
+  }
+]

@@ -149,9 +149,9 @@ export function typeset(deck:Deck, theme:Theme) {
     inspectRender(render,deck)
     return {pages,render,source,assets,elementLines,spans,metrics,
       pdf:()=>compiler.pdf(doc),
-      previews:function*(){
+      previews:function*(pageNumber?:number){
         // Compile each page independently. The merged SVG can stack backgrounds at y=0.
-        for (const page of pages) {
+        for (const page of pageNumber ? [pages[pageNumber-1]!] : pages) {
           const one=sourceFor([page])
           for (const [name,data] of one.assets) compiler.mapShadow(join(process.cwd(),name),data)
           const svg=compiler.plainSvg(compile(compiler,one.source))

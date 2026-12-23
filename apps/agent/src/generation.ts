@@ -1,8 +1,12 @@
+import { guidance, type MemoryManager } from './memory/manager.ts'
+import type { Theme } from './design.ts'
 import { z } from 'zod'
 import { content, outlineSchema, parse, requireValid, slideSchema,
   type Generate, type Outline, type PagePlan, type Settings, type Slide } from './protocol.ts'
 import { checkNumbers, checkSources, evidence, reviewSlide } from './reviewer.ts'
 import type { Ask } from './model.ts'
+
+export type DesignContext={memory:MemoryManager,theme:Theme}
 
 // Citation URLs and retrieval dates are metadata, not numeric evidence.
 export const modelSources = (sources: Generate['sources']) =>
@@ -22,14 +26,14 @@ export const planningPrompt =
     '若版式可选，用 flow 展开有先后次序的流程，用 architecture 表示系统各层，用 metrics 突出一至三项原始指标，用 code 或 formula 展示原始代码或公式。每页 chapter 填简短的章节名称，同章连续，全稿约三至五章，封面省略。list 列并列观点，text 表达单个结论。每页选择最合适的版式，避免重复。遵守 preferences 中的汇报风格。'
 
 export async function plan(request: Generate, settings: Settings, ask: Ask, feedback?: string,
-  revision?: {previous: Outline, change: string}) {
+  revision?: {previous: Outline, change: string}, context?:DesignContext) {
   checkSources(request.sources)
   const { instruction, sources, pageCount } = request
   const schema = z.strictObject({ pages: planningPages(sources,settings).length(pageCount) })
   const outline = request.outline ?? await ask('plan',
-    '给出恰好 ' + pageCount + ' 页中文演示大纲。' + planningPrompt +
+    '给出恰好 ' + pageCount + ' 页中文演示大纲。' + planningPrompt + guidance +
     (revision ? '基于 previous 按 change 修改，保留未涉及的页与顺序。以 change 和本次 pageCount 为准。' : ''),
-    { instruction, pageCount, sources:modelSources(sources), preferences: settings.preferences, feedback, ...revision }, schema)
+    { instruction, pageCount, designMemory:context?.memory.planning(context.theme,instruction), sources:modelSources(sources), preferences: settings.preferences, feedback, ...revision }, schema)
   validateOutline(outline,sources,settings,pageCount)
   return outline
 }
@@ -62,14 +66,15 @@ const directions = {
     'metric 写指标名，unit 写单位，百分数用百分值与 %。takeaway 写一句说明变化含义的解读。'
 }
 export async function generatePage(request: Generate, page: PagePlan, index: number, settings: Settings,
-  ask: Ask, feedback?: string, revision?: {previous: Slide, change: string}): Promise<Slide> {
+  ask: Ask, feedback?: string, revision?: {previous: Slide, change: string}, context?:DesignContext): Promise<Slide> {
   const sources = evidence(page.sourceIds, request.sources)
+  const hints=await context?.memory.page(context.theme,page,revision?.change??request.instruction,settings.localOnly,index)
   const layout = page.layout
   const schema: z.ZodType<object> = content[layout]
   const fields: Record<string, unknown> = { ...await ask('generate',
     '按本页大纲生成内容。只依据 sources 中的事实，保留数字与单位，无依据的内容省略。数值必须与来源逐字相同，禁止自行计算、添加编号、页码和引用标记。仅返回字段对象，不要加 type、slideId、blockId 或其他包装。' +
-    (revision?'以 modification 和当前版式为准，原始 instruction 仅作背景。':'') + directions[layout],
-    { instruction: request.instruction, page, sources:modelSources(sources), maxColumns: settings.maxColumns, preferences: settings.preferences, feedback,
+    (revision?'以 modification 和当前版式为准，原始 instruction 仅作背景。':'') + directions[layout]+guidance,
+    { instruction: request.instruction, designMemory:hints?.designMemory, page, sources:modelSources(sources), maxColumns: settings.maxColumns, preferences: settings.preferences, feedback,
       ...(revision && {previous: revision.previous.blocks.map(b=>b.type==='image'?{type:b.type,alt:b.alt}:b),
         modification: '在已有页面基础上按以下要求改写，保留无关事实。'+revision.change}) },
     schema) }
@@ -79,5 +84,6 @@ export async function generatePage(request: Generate, page: PagePlan, index: num
     blocks: [{ ...body, type: layout, blockId: slideId + '-b1', emphasis: false },
       ...(takeaway && settings.layouts.includes('text') ? [{ type: 'text', body: takeaway, blockId: slideId + '-b2', emphasis: false }] : [])] }, true)
   reviewSlide(slide, request.sources, settings)
+  hints?.pin(slide)
   return slide
 }
