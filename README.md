@@ -21,6 +21,7 @@ npm.cmd run demo:phase1
 
 | 想做的事 | 入口 |
 |---|---|
+| 准备区域初赛报名、项目计划书和可选演示 | [全项目三人分工与提交清单](docs/preliminary-submission.md) |
 | 离线验证卡片改列、表格保护和撤销 | [三页演示代码](apps/agent/examples/phase1.ts) · [验收样例](packages/slide-ir/fixtures/) |
 | 用自己的材料生成演示文稿 | [Agent 运行说明](apps/agent/README.md) |
 | 接入本地项目、草稿确认和持久化 | [当前架构与执行路径](docs/agent-design.md) |
@@ -50,7 +51,8 @@ flowchart LR
 ## 已验证范围与后续工作
 
 - 第一阶段已覆盖 13 种组件、四套主题、单组件编辑、SQLite 重启恢复、冲突拒绝和实际导出。测试使用模拟触点及模型替身，需另做平板和 Office/WPS 真机验证。
-- 下一阶段将围绕 ProjectSession 增加项目管理服务、HTTP 接口和 Web 工作台，再接入设备配对、同步、移动端采集和提词。
+- [区域初赛分工](docs/preliminary-submission.md)覆盖产品验证、Android、AI 制稿、跨端接续、测试和参赛材料。[Agent 专项任务](docs/phase2b-tasks.md)保留第二批 05–07 的技术细节。
+- 后续 08–09 将推进排版复用、项目管理服务、HTTP 接口与多端联调，为 Web 工作台、设备配对、移动端采集和提词提供基础。
 - 模板抽取、公式原生编辑、增量编译和视觉模型自动修复仍属规划。当前导出可选视觉审查只提供提示。
 
 ## 项目文档

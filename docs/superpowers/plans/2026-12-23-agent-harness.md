@@ -56,6 +56,8 @@
 
 ## 第二批　统一项目与生成
 
+三位成员的主改文件、接口交接和剩余 12 项评测的接入顺序见[第二批三人开发分工](../../phase2b-tasks.md)。下方复选框记录实施进度。
+
 ### 05　统一入口、权限和确认
 
 **新增**　A/orchestrator.ts、P/task-v2.ts、T/orchestrator.test.ts。**修改**　A/intent.ts、A/chat.ts、A/conversation.ts、A/cli.ts、A/generate.ts、A/project.ts、A/candidate.ts、A/model.ts、P/index.ts、`packages/slide-ir/schemas.ts`。
