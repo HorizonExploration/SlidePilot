@@ -1,0 +1,8 @@
+{
+  "name": "@slidepilot/slide-ir",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": { "zod": "^4.1.0" }
+}

@@ -4,8 +4,10 @@ import { designReview } from './design.ts'
 import { typeset } from './typst.ts'
 import { themes, type Theme, W,H } from './layout.ts'
 import { powerpoint } from './pptx.ts'
-import { deckSchema, parse, settingsSchema, type Block, type Deck, type Outline, requireValid } from './protocol.ts'
-import { reviewDeck } from './reviewer.ts'
+import { deckSchema, parse, type Block, type Deck, type Outline, requireValid } from './protocol.ts'
+import { makeMap } from './render-map.ts'
+import { documentSchema, migrateDeck, toDeck, type DocumentV1, type Blobs } from './protocol.ts'
+import { reviewDocument } from './reviewer.ts'
 
 export function describe(b:Block):string {
   switch (b.type){
@@ -26,14 +28,19 @@ export function describe(b:Block):string {
 }
 
 export type ExportOptions = {
-  theme?:Theme, outputRoot?:string, outline?:Outline,
+  blobs?:Blobs, theme?:Theme, outputRoot?:string, outline?:Outline,
   visualReview?:(png:Buffer, pageNumber:number)=>Promise<string[]>
 }
 
-export async function exportDeck(input:Deck, options:ExportOptions={}) {
-  const deck=parse(deckSchema,input)
-  reviewDeck(deck,settingsSchema.parse({}))
-  const theme=options.theme??'academic'
+export async function exportDeck(input:Deck|DocumentV1, options:ExportOptions={}) {
+  const {document,blobs}='schema' in input
+    ? {document:parse(documentSchema,input),blobs:options.blobs??new Map<string,string>()}
+    : migrateDeck(input,{theme:options.theme})
+  const deck='schema' in input?toDeck(document,blobs):parse(deckSchema,input)
+  requireValid(!options.theme||options.theme===document.deck.theme.themeId,'THEME','请先通过任务切换正式文稿主题')
+  requireValid(!document.settings.localOnly||!options.visualReview,'LOCAL_ONLY','项目禁止远程视觉审查')
+  reviewDocument(document,deck)
+  const theme=document.deck.theme.themeId
   requireValid(Object.hasOwn(themes,theme),'THEME','无效主题')
   const result=typeset(deck,theme)
   const {bytes,objects}=await powerpoint(result.pages,deck.sources)
@@ -48,8 +55,10 @@ export async function exportDeck(input:Deck, options:ExportOptions={}) {
     await mkdir(join(temp,'previews'))
     if(result.assets.size) await mkdir(join(temp,'assets'))
     const warnings: {page:number,issues:string[]}[]=[]
+    const previews:Buffer[]=[]
     let i=0
     for(const png of result.previews()){
+      previews.push(png)
       const n=++i
       await save('previews/slide-'+String(n).padStart(2,'0')+'.png',png)
       if(options.visualReview) {
@@ -65,7 +74,17 @@ export async function exportDeck(input:Deck, options:ExportOptions={}) {
       repairs:result.pages.flatMap(p=>p.repairs),visualReview:options.visualReview?warnings:'disabled'}
     const outline=options.outline??{pages:deck.slides.map(s=>({title:s.title,layout:s.blocks[0]!.type,sourceIds:s.sourceIds,goal:s.title,chapter:s.chapter}))}
     const markdown=deck.slides.map(s=>'## '+s.title+'\n\n'+s.blocks.map(describe).join('\n\n')).join('\n\n---\n\n')
+    const map=makeMap(document,result,previews)
+    if(document.deck.assets.length) await mkdir(join(temp,'blobs'))
+    for(const a of document.deck.assets){
+      const data=blobs.get(a.blobId)
+      requireValid(data&&data.startsWith('data:'+a.mimeType+';base64,'),'INVALID_ASSET','缺少资源')
+      const bytes=Buffer.from(data.split(',')[1]!,'base64')
+      requireValid(bytes.length===a.sizeBytes,'INVALID_ASSET','资源长度不一致')
+      await save('blobs/'+encodeURIComponent(a.blobId)+'.bin',bytes)
+    }
     await Promise.all([
+      json('document.json',document),json('layout.v1.json',map),
       ...[...result.assets].map(([file,buf])=>save(file,buf)),
       save('presentation.pptx',bytes),save('presentation.pdf',pdf),save('slides.typ',result.source),
       json('design.json',result.pages.map(p=>({slideId:p.slide.slideId,background:p.background,...p.design}))),

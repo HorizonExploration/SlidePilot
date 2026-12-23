@@ -63,6 +63,7 @@ type Metric=Rect & {id:string,page:number,height:number}
 const coords=(r:Rect)=>[r.x,r.y,r.w,r.h].map(pt).join(',')
 function sourceFor(pages:Page[]) {
   const assets=new Map<string,Buffer>()
+  const elementLines: {startLine:number,endLine:number}[][]=pages.map(()=>[])
   const spans: Array<{slideId:string,blockId:string,startLine:number,endLine:number}>=[]
   const lines=prelude.split('\n')
   pages.forEach((p,i)=>{
@@ -82,9 +83,9 @@ function sourceFor(pages:Page[]) {
       const segment='#element('+str(id)+','+coords(part)+','+body(part,file)+')'
       const line=lines.length+1
       lines.push(...segment.split('\n'))
-      const parent=p.boxes.find(r=>part.x>=r.x-.01 && part.y>=r.y-.01 && part.y+part.h<=r.y+r.h+.01 && part.x+part.w<=r.x+r.w+.01)
-      if(parent) {
-        const span=spans.find(s=>s.blockId===parent.blockId)!
+      elementLines[i]!.push({startLine:line,endLine:lines.length})
+      if(part.ownerBlockId) {
+        const span=spans.find(s=>s.blockId===part.ownerBlockId)!
         if(span.startLine===span.endLine && lines[span.startLine-1]!.startsWith('#element("block:')) span.startLine=line
         span.endLine=lines.length
       }
@@ -96,7 +97,7 @@ function sourceFor(pages:Page[]) {
       }
     })
   })
-  return {source:lines.join('\n'),assets,spans}
+  return {source:lines.join('\n'),assets,elementLines,spans}
 }
 
 function compile(compiler:NodeCompiler,source:string):NodeTypstDocument {
@@ -112,7 +113,7 @@ export function typeset(deck:Deck, theme:Theme) {
   const pages=deck.slides.map((s,i)=>layout(s,theme,i,design[i]!))
   const compiler=NodeCompiler.create({workspace:process.cwd()})
   for(let attempt=0;attempt<5;attempt++){
-    const {source,assets,spans}=sourceFor(pages)
+    const {source,assets,elementLines,spans}=sourceFor(pages)
     for(const [name,data] of assets) compiler.mapShadow(join(process.cwd(),name),data)
     const doc=compile(compiler,source)
     requireValid(doc.numOfPages===pages.length,'PAGE_COUNT','Typst 页数异常')
@@ -146,7 +147,7 @@ export function typeset(deck:Deck, theme:Theme) {
     const render={ok:true as const, previewId:crypto.randomUUID(),slides:pages.map(p=>p.slide),
       boxes:pages.flatMap(p=>p.boxes),width:W,height:H}
     inspectRender(render,deck)
-    return {pages,render,source,assets,spans,metrics,
+    return {pages,render,source,assets,elementLines,spans,metrics,
       pdf:()=>compiler.pdf(doc),
       previews:function*(){
         // Compile each page independently. The merged SVG can stack backgrounds at y=0.

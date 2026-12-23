@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { AgentError, requireValid, type Deck, type Slide, type Settings, type Source } from './protocol.ts'
+import { AgentError, requireValid, type DocumentV1, type Deck, type Slide, type Settings, type Source } from './protocol.ts'
 
 export class PageIssue extends AgentError {
   readonly slideId: string
@@ -30,6 +30,7 @@ export function checkNumbers(values: string[], sources: Source[]) {
   }
 }
 export function reviewSlide(slide: Slide, sources: Source[], settings: Settings) {
+  requireValid(slide.sourceIds.length||settings.citationPolicy==='optional','UNKNOWN_SOURCE','缺少素材引用')
   const refs = evidence(slide.sourceIds, sources)
   const values = [slide.title,slide.chapter??'']
   for (const b of slide.blocks) {
@@ -59,7 +60,7 @@ export function reviewSlide(slide: Slide, sources: Source[], settings: Settings)
         values.push(...b.headers, ...b.rows.flat())
     }
   }
-  checkNumbers(values, refs)
+  if(refs.length) checkNumbers(values, refs)
 }
 export function reviewDeck(deck: Deck, settings: Settings) {
   checkSources(deck.sources)
@@ -114,4 +115,15 @@ export function inspectRender(result: RenderResult, expected: Deck, original?: B
     }
   }
   return result
+}
+
+export function reviewDocument(doc:DocumentV1,deck:Deck){
+  const settings=doc.settings
+  reviewDeck(deck,settings)
+  for(const [i,s] of doc.deck.slides.entries())for(const [j,b] of s.blocks.entries()){
+    if(b.sourceIds){
+      const page=deck.slides[i]!
+      reviewSlide({...page,title:'',chapter:undefined,blocks:[page.blocks[j]!],sourceIds:b.sourceIds},deck.sources,settings)
+    }
+  }
 }

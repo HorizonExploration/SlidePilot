@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "baseRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "draftId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "renderId": {
+      "$ref": "#/$defs/__schema0"
+    }
+  },
+  "required": [
+    "requestId",
+    "baseRevision",
+    "draftId",
+    "renderId"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_:-][a-zA-Z0-9_.:-]{0,95}$"
+    }
+  }
+}

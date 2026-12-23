@@ -1,3 +1,5 @@
+import { ProjectSession } from './project.ts'
+import { migrateDeck,toDeck } from './protocol.ts'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -20,6 +22,7 @@ export const help=[
   '/load 文件路径  载入 TXT、Markdown 或 slides.json    /add 文字  添加素材',
   '/web off 或 /web on  关闭或开启论文检索    /search 关键词  补充论文摘要    /sources  查看来源',
   '/outline  查看大纲    /show 页码  查看并选中一页    /theme 学术汇报|项目展示|极简组会|论文答辩',
+  '局部修改会先显示差异，输入 /confirm 保存或 /cancel 放弃。含多个组件时可明确输入「第 2 页重做整页」。',
   '/undo  撤销    /export  导出    /status  进度    /resume [会话ID]  恢复    /new  新建    /exit  退出'
 ].join('\n')
 
@@ -68,13 +71,16 @@ type Options={
 export class ChatSession {
   #store:ConversationStore
   #root:string
+  #model:Model
+  #pending?:{session:ProjectSession,confirm:{requestId:string,draftId:string,renderId:string,baseRevision:number},n:number,blobs:Map<string,string>}
   #ask:Ask
   #search:(query:string)=>Promise<Source[]>
   #log:(message:string)=>void
   constructor(options:Options={}){
     this.#root=options.outputRoot??'output'
     this.#store=new ConversationStore(this.#root)
-    this.#ask=createAsk(options.model??modelFromEnv(),false,new AbortController().signal)
+    this.#model=options.model??modelFromEnv()
+    this.#ask=createAsk(this.#model,false,new AbortController().signal)
     this.#search=options.search??searchPapers
     this.#log=options.progress??(()=>{})
   }
@@ -170,6 +176,32 @@ export class ChatSession {
       s.theme=change.theme
       s.themeLocked=true
     }
+    const cards=old.blocks.filter(b=>b.type==='card-grid')
+    const columns=line.match(/(?:改成|改为|调整为|设为)\s*([一二两三1-3])\s*列/)
+    const emphasis=line.match(/取消加粗|加粗|突出显示/)
+    const explicit=/重做整页|重新生成整页|重写整页/.test(line)
+    if(rewrite&&!explicit&&(columns||emphasis||(/卡片/.test(line)&&cards.length))){
+      const candidates=columns||/卡片/.test(line)?cards:old.blocks
+      requireValid(candidates.length===1,'NEEDS_SELECTION','请指定唯一的组件')
+      const b=candidates[0]!
+      const {document,blobs}=migrateDeck(s.deck,{projectId:'chat',theme:s.theme})
+      const session=new ProjectSession(document,{blobs,model:this.#model})
+      const requestId=randomUUID()
+      try{
+        const command=line.replace(indexPattern,'').trim()
+        const draft=await session.run({schema:'slidepilot.task/1',projectId:'chat',requestId,baseRevision:0,
+          mode:'edit',origin:{client:'cli'},target:{slideId:old.slideId,blockId:b.blockId},
+          intent:{kind:'instruction',text:command},constraints:{preserveText:!!columns||!!emphasis,
+            preserveNumbers:true,preserveOtherBlocks:true}})
+        requireValid('draftId' in draft,'INVALID_DRAFT','未产生草稿')
+        const {draftId,renderId}=draft
+        this.#pending={session,n,blobs,confirm:{requestId,draftId,renderId,baseRevision:0}}
+        return draft.changes.map(c=>c.blockId+'.'+c.field+' '+c.before+' → '+c.after).join('\n')+
+          '\n输入 /confirm 确认，或 /cancel 放弃修改。'
+      }catch(error){session.close();throw error}
+    }
+    requireValid(!rewrite||explicit||old.blocks.filter(b=>b.type!=='image').length<=1||/^第\s*[\d一二三四五六七八九十两]+\s*页标题/.test(line),
+      'NEEDS_SELECTION','此页包含多个组件，请选定组件或明确输入“重做整页”')
     const previous=s.outline?.pages[n-1]
     const first=old.blocks.find(b=>b.type!=='image')?.type??'text'
     const page:PagePlan={title:title??old.title,...(old.chapter && {chapter:old.chapter}),goal:previous?.goal??old.title,
@@ -190,11 +222,7 @@ export class ChatSession {
       const slide=await this.#retry(async feedback=>{
         const next=await generatePage(req,page,n-1,settings(s),this.#ask,feedback,{previous:old,change:line})
         next.slideId=old.slideId
-        const textBlocks=old.blocks.filter(b=>b.type!=='image')
-        next.blocks.forEach((b,i)=>{
-          b.blockId=textBlocks[i]?.blockId??'chat-'+randomUUID()
-          b.emphasis=textBlocks[i]?.emphasis??false
-        })
+        for(const b of next.blocks)b.blockId='chat-'+randomUUID()
         next.blocks.unshift(...old.blocks.filter(b=>b.type==='image'))
         if(old.notes) next.notes=old.notes
         typeset({slides:s.deck.slides.with(n-1,next),sources:req.sources},s.theme??'academic')
@@ -216,6 +244,30 @@ export class ChatSession {
     const [cmd,...rest]=line.split(/\s+/)
     const arg=rest.join(' ')
     const plain=line.replace(/[\s。！!]/g,'')
+    if(this.#pending){
+      const {session,confirm,n,blobs}=this.#pending
+      if(session.status(confirm.requestId).events.at(-1)?.state==='expired'){
+        session.close()
+        this.#pending=undefined
+        throw new AgentError('EXPIRED','草稿已过期，请重新发起修改')
+      }
+      if(cmd==='/cancel'||plain==='取消'){
+        session.cancel(confirm.requestId)
+        session.close()
+        this.#pending=undefined
+        return '已取消修改。'
+      }
+      requireValid(cmd==='/confirm'||plain==='确认','ACTIVE','请先 /confirm 或 /cancel')
+      const doc=session.confirm(confirm)
+      const updated=toDeck(doc,blobs)
+      delete s.pending
+      s.deck=updated
+      s.focus=n
+      await this.#store.save(s)
+      session.close()
+      this.#pending=undefined
+      return show(updated.slides[n-1]!,n)
+    }
     if(cmd==='/help'||plain==='帮助') return help
     if(cmd==='/status') return summary(s)+'\n会话 ID '+this.id
     if(cmd==='/sources') return sourceText(s.deck.sources)
@@ -293,6 +345,19 @@ export class ChatSession {
     requireValid(message.length<=2000,'INPUT','需求过长，请精简，或使用 /new 重新开始。')
     if(!s.deck.slides.length) return this.#plan(message)
 
+    // Preserve offline component edits before the model-based follow-up router.
+    const pageMatch=message.match(indexPattern)
+    const n=pageMatch?numberOf(pageMatch[1]!):s.focus
+    const page=n?s.deck.slides[n-1]:undefined
+    if(!s.pending&&n&&page&&!/重做整页|重新生成整页|重写整页/.test(message)){
+      const local=/(?:改成|改为|调整为|设为)\s*[一二两三1-3]\s*列|加粗|突出显示/.test(message)
+      if(local){
+        requireValid(!/第.+页.*第.+页/.test(message),'NEEDS_SELECTION','请一次只选择一个组件')
+        return this.#edit(n,message,{rewrite:true})
+      }
+      if(page.blocks.filter(b=>b.type!=='image').length>1&&/简短|精简|缩短/.test(message))
+        throw new AgentError('NEEDS_SELECTION','请选定组件或明确输入“重做整页”')
+    }
     this.#log('正在理解修改要求…')
     const remaining=(s.outline?.pages.length??s.deck.slides.length)-s.deck.slides.length
     const task=await routeFollowup(this.#ask,message,s.deck.slides,s.theme,s.focus,remaining)
@@ -307,7 +372,7 @@ export class ChatSession {
         requireValid(!task.exportAfter || !remaining,'INCOMPLETE','请先用 /confirm 完成生成。')
         const reply=task.action==='theme' ? await this.#theme(task.theme) :
           await this.#edit(task.page,message,task)
-        return task.exportAfter?reply+'\n'+await this.send('/export'):reply
+        return task.exportAfter&&!this.#pending?reply+'\n'+await this.send('/export'):reply
       }
     }
   }

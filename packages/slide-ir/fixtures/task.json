@@ -1,0 +1,27 @@
+{
+  "schema": "slidepilot.task/1",
+  "mode": "edit",
+  "projectId": "demo",
+  "requestId": "req-17",
+  "baseRevision": 12,
+  "origin": {
+    "client": "cli"
+  },
+  "selection": {
+    "renderId": "ff1465b9-a198-4855-a952-dc4651008fdb",
+    "method": "rectangle"
+  },
+  "target": {
+    "slideId": "s2",
+    "blockId": "results"
+  },
+  "intent": {
+    "kind": "instruction",
+    "text": "把这三张卡片改成三列，原文和数据别动"
+  },
+  "constraints": {
+    "preserveText": true,
+    "preserveNumbers": true,
+    "preserveOtherBlocks": true
+  }
+}

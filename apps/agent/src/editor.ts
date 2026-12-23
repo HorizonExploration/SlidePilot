@@ -47,7 +47,7 @@ function permission(request: Edit) {
 
 // Only bypass inference for a complete, unambiguous command.
 function literal(instruction: string, blockId: string): Operation[] | undefined {
-  const match = /^(?:请)?(?:把这三张卡片|把卡片|将卡片)?(?:改成|改为|调整为|设为)([一二两三123])列(?:[，, ]*原文和数据别动)?[。！]?$/u.exec(instruction.trim())
+  const match = /^(?:请)?(?:把这三张卡片|把卡片|将卡片|卡片|把右侧卡片|把右边的三张卡片)?(?:改成|改为|调整为|设为)([一二两三123])列(?:[，, ]*(?:原文和数据别动|其他内容不要动|原文和数据不变))?[。！]?$/u.exec(instruction.trim())
   if (match) return [{ op: 'setColumns', blockId, columns: counts[match[1]!] ?? Number(match[1]) }]
   if (/^(加粗|取消加粗|突出显示)$/.test(instruction.trim())) {
     return [{ op: 'setEmphasis', blockId, emphasis: instruction.trim() !== '取消加粗' }]

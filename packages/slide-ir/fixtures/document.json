@@ -1,0 +1,130 @@
+{
+  "schema": "slidepilot.document/1",
+  "projectId": "demo",
+  "revision": 12,
+  "metadata": {
+    "title": "检索实验",
+    "language": "zh-CN",
+    "createdAt": "2026-12-22T07:14:55.388Z",
+    "updatedAt": "2026-12-22T07:14:55.388Z"
+  },
+  "settings": {
+    "citationPolicy": "required",
+    "layouts": [
+      "slide-cover",
+      "slide-two-col",
+      "card-grid",
+      "table",
+      "text",
+      "list",
+      "chart",
+      "flow",
+      "architecture",
+      "metrics",
+      "code",
+      "formula"
+    ],
+    "maxColumns": 3,
+    "preferences": "",
+    "localOnly": false
+  },
+  "deck": {
+    "theme": {
+      "themeId": "academic",
+      "themeRevision": 1
+    },
+    "pageSize": {
+      "width": 960,
+      "height": 540,
+      "unit": "pt"
+    },
+    "sources": [
+      {
+        "sourceId": "lab",
+        "text": "检索实验共100次，原耗时80毫秒，优化后50毫秒，准确率92%。",
+        "kind": "text"
+      }
+    ],
+    "assets": [],
+    "slides": [
+      {
+        "slideId": "s1",
+        "title": "检索实验",
+        "sourceIds": [
+          "lab"
+        ],
+        "blocks": [
+          {
+            "subtitle": "实验室组会",
+            "blockId": "cover",
+            "emphasis": false,
+            "type": "slide-cover"
+          }
+        ]
+      },
+      {
+        "slideId": "s2",
+        "title": "实验结果",
+        "sourceIds": [
+          "lab"
+        ],
+        "blocks": [
+          {
+            "headers": [
+              "优化前",
+              "优化后"
+            ],
+            "rows": [
+              [
+                "80毫秒",
+                "50毫秒"
+              ]
+            ],
+            "blockId": "timing",
+            "emphasis": false,
+            "type": "table"
+          },
+          {
+            "columns": 1,
+            "items": [
+              {
+                "title": "样本量",
+                "body": "100次",
+                "itemId": "item-0"
+              },
+              {
+                "title": "准确率",
+                "body": "92%",
+                "itemId": "item-1"
+              },
+              {
+                "title": "耗时",
+                "body": "50毫秒",
+                "itemId": "item-2"
+              }
+            ],
+            "blockId": "results",
+            "emphasis": false,
+            "type": "card-grid"
+          }
+        ]
+      },
+      {
+        "slideId": "s3",
+        "title": "小结",
+        "sourceIds": [
+          "lab"
+        ],
+        "blocks": [
+          {
+            "left": "原耗时80毫秒",
+            "right": "优化后50毫秒",
+            "blockId": "summary",
+            "emphasis": false,
+            "type": "slide-two-col"
+          }
+        ]
+      }
+    ]
+  }
+}

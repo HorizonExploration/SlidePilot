@@ -1,0 +1,11 @@
+{
+  "name": "slidepilot",
+  "private": true,
+  "workspaces": ["apps/agent", "packages/slide-ir"],
+  "scripts": {
+    "check": "npm run check -w @slidepilot/agent",
+    "test": "npm test -w @slidepilot/agent",
+    "demo:phase1": "npm run demo:phase1 -w @slidepilot/agent",
+    "schemas": "node packages/slide-ir/schemas.ts"
+  }
+}

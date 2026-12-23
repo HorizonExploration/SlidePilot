@@ -1,5 +1,7 @@
 # SlidePilot Agent
 
+新项目通过 [ProjectSession](src/project.ts) 提交正式文稿，详见 [V1 联调说明](../../packages/slide-ir/README.md)。保留原有 SlideAgent 和聊天会话接口。局部卡片修改先显示差异，用 `/confirm` 保存或 `/cancel` 放弃。含多个组件时，确实要重写整页可输入“第 2 页重做整页，改成表格”。导出目录新增 `document.json`、`layout.v1.json` 及按需生成的 `blobs/`。使用 `npm.cmd run generate -- --input 输出目录/document.json` 可离线重新导出。
+
 独立的 TypeScript 包，面向 Node.js 24。大纲规划、逐页生成和自然语言编辑使用 OpenAI 兼容的 Chat Completions API，无需部署本地模型。Agent 可以输出待确认的文稿草稿，也可以独立生成原生可编辑的 PPTX、PDF、Typst 源码和逐页预览。
 
 ## 直接和 Agent 对话

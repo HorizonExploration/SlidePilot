@@ -11,7 +11,7 @@ export type Label = Rect & { kind:'text', value:string, size:number, bold:boolea
 type Table = Rect & { kind:'table', rows:string[][], widths:number[], size:number, color:string, stripe:string }
 type Graph = Rect & { kind:'chart', chart:Extract<Block,{type:'chart'}>, color:string, ink:string }
 type Photo = Rect & { kind:'image', data:string, alt:string }
-export type Part = Label | Table | Graph | Photo
+export type Part = (Label | Table | Graph | Photo) & {ownerBlockId?:string, itemIndex?:number}
 export type Page = { slide:Slide, style:Style, design:Design, panels:(Rect & {color:string})[], background:string, parts: Part[], boxes:Box[], repairs:string[] }
 export const W = 960, H = 540
 export const font = 'Microsoft YaHei'
@@ -167,6 +167,7 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
   }
   slide.blocks.forEach((b,i)=>{
     const r=area[i]!
+    const start=parts.length
     boxes.push({...r,slideId:slide.slideId,blockId:b.blockId})
     const col=b.emphasis?t.accent:t.ink
     switch(b.type){
@@ -263,6 +264,11 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
         }
         parts.push({...r,y:r.y+45,h:r.h-45,kind:'chart',chart:b,ink:t.ink,color:b.emphasis?t.ink:t.accent})
       }
+    }
+    for(let j=start;j<parts.length;j++){
+      const part=parts[j]!
+      part.ownerBlockId=b.blockId
+      if(b.type==='card-grid') part.itemIndex=Math.floor((j-start)/2)
     }
   })
   checkRects(slide.slideId,parts)

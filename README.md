@@ -1,5 +1,20 @@
 # SlidePilot
 
+## 第一阶段联调
+
+仓库使用 npm workspaces。需要 Node.js 24 及以上版本。在根目录运行以下命令。
+
+```powershell
+npm.cmd ci --ignore-scripts
+npm.cmd run check
+npm.cmd test
+npm.cmd run demo:phase1
+```
+
+[协议与联调说明](packages/slide-ir/README.md) · [离线示例](apps/agent/examples/phase1.ts) · [Agent 使用说明](apps/agent/README.md)
+
+离线示例演示选择卡片、修改列数、确认、导出和恢复。结果位于 `apps/agent/output/phase1-*`。下面的跨端界面与网络服务仍属规划。
+
 > 面向大学生的 **Local-First 多端协同演示文稿 Agent** —— 以 **Typst 代码为可编辑中间态（Code-as-IR）**，支持移动终端素材采集与「指哪改哪」的圈选/语音精修，最终导出**原生可编辑 `.pptx` 文件**。
 >
 > *A Local-First, cross-device presentation Agent for university students — using constrained Typst source as an editable IR, supporting "point-to-edit" visual-to-source refinement across devices, and exporting natively editable `.pptx` decks.*

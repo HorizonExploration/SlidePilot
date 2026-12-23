@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "slidepilot.selection/1"
+    },
+    "projectId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "renderId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "slideId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "click",
+        "rectangle",
+        "lasso"
+      ]
+    },
+    "selectedBlockId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "itemId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "itemId": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "blockId",
+          "coverage"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "projectId",
+    "revision",
+    "renderId",
+    "slideId",
+    "method",
+    "candidates"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_:-][a-zA-Z0-9_.:-]{0,95}$"
+    }
+  }
+}

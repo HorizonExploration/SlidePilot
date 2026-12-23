@@ -4,7 +4,7 @@ import { readFile, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import JSZip from 'jszip'
-import { chooseTheme, exportDeck, SlideAgent, typstRenderer, visualReviewer, type Deck } from '../src/index.ts'
+import { ProjectSession,loadDocument,toDeck,chooseTheme, exportDeck, SlideAgent, typstRenderer, visualReviewer, type Deck } from '../src/index.ts'
 import { typeset } from '../src/typst.ts'
 import { validatePptx } from '../src/pptx.ts'
 
@@ -80,9 +80,16 @@ test('image, line chart, and optional visual reviewer',async()=>{
   const png=typeset(sample,'minimal').previews().next().value!
   deck.slides[3]!.blocks=[{type:'image',data:'data:image/png;base64,'+png.toString('base64'),alt:'截图',blockId:'img',emphasis:false}]
   let n=0
-  const {review}=await exportDeck(deck,{outputRoot:root,visualReview:visualReviewer({
+  const {review,dir}=await exportDeck(deck,{outputRoot:root,visualReview:visualReviewer({
     locality:'local',async complete(call){assert.ok(call.png);n++;return {issues:[]}}
   })})
+  const bundle=await loadDocument(join(dir,'document.json'))
+  assert.deepEqual(toDeck(bundle.document,bundle.blobs),deck)
+  const database=join(root,'assets.sqlite')
+  new ProjectSession(bundle.document,{database,blobs:bundle.blobs}).close()
+  const reopened=new ProjectSession(bundle.document,{database})
+  assert.deepEqual(toDeck(reopened.read(),reopened.resources()),deck)
+  reopened.close()
   assert.equal(review.objects.images,1)
   assert.equal(n,4)
   assert.deepEqual(review.visualReview,[])

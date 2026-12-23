@@ -1,0 +1,611 @@
+{
+  "schema": "slidepilot.layout/1",
+  "projectId": "demo",
+  "renderId": "ff1465b9-a198-4855-a952-dc4651008fdb",
+  "documentRef": {
+    "kind": "revision",
+    "revision": 12
+  },
+  "pageSize": {
+    "width": 960,
+    "height": 540,
+    "unit": "pt"
+  },
+  "renderer": {
+    "engine": "typst",
+    "engineVersion": "node-0.7.0",
+    "layoutVersion": "1",
+    "fontSetId": "system-yahei-v1"
+  },
+  "pages": [
+    {
+      "slideId": "s1",
+      "pageNumber": 1,
+      "anchors": [
+        {
+          "blockId": "cover",
+          "type": "slide-cover",
+          "bbox": {
+            "x": 56,
+            "y": 295,
+            "w": 848,
+            "h": 105
+          },
+          "hitRegions": [
+            {
+              "x": 56,
+              "y": 295,
+              "w": 848,
+              "h": 105
+            }
+          ],
+          "selectable": true,
+          "supportedOps": [
+            "setText"
+          ],
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 14,
+              "endLine": 14
+            }
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "elementId": "0-0",
+          "bbox": {
+            "x": 56,
+            "y": 66,
+            "w": 848,
+            "h": 40
+          },
+          "role": "decoration",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 12,
+              "endLine": 12
+            }
+          ]
+        },
+        {
+          "elementId": "0-1",
+          "bbox": {
+            "x": 56,
+            "y": 149,
+            "w": 848,
+            "h": 138
+          },
+          "role": "title",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 13,
+              "endLine": 13
+            }
+          ]
+        },
+        {
+          "elementId": "0-2",
+          "ownerBlockId": "cover",
+          "bbox": {
+            "x": 56,
+            "y": 295,
+            "w": 848,
+            "h": 105
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 14,
+              "endLine": 14
+            }
+          ]
+        }
+      ],
+      "diagnostics": [],
+      "preview": {
+        "assetId": "ff1465b9-a198-4855-a952-dc4651008fdb-0",
+        "format": "png",
+        "widthPx": 1280,
+        "heightPx": 720,
+        "contentHash": "sha256:30b93d8d94384d0ade1a0321e000ec21c42323b18a54e2a60a174ccdc4a20aee"
+      }
+    },
+    {
+      "slideId": "s2",
+      "pageNumber": 2,
+      "anchors": [
+        {
+          "blockId": "timing",
+          "type": "table",
+          "bbox": {
+            "x": 56,
+            "y": 112,
+            "w": 495,
+            "h": 347
+          },
+          "hitRegions": [
+            {
+              "x": 56,
+              "y": 229.5,
+              "w": 495,
+              "h": 112
+            }
+          ],
+          "selectable": true,
+          "supportedOps": [],
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 22,
+              "endLine": 22
+            }
+          ]
+        },
+        {
+          "blockId": "results",
+          "type": "card-grid",
+          "bbox": {
+            "x": 587,
+            "y": 112,
+            "w": 317,
+            "h": 347
+          },
+          "hitRegions": [
+            {
+              "x": 587,
+              "y": 112,
+              "w": 317,
+              "h": 43.9533
+            },
+            {
+              "x": 587,
+              "y": 155.9533,
+              "w": 317,
+              "h": 65.7133
+            },
+            {
+              "x": 587,
+              "y": 227.6667,
+              "w": 317,
+              "h": 43.9533
+            },
+            {
+              "x": 587,
+              "y": 271.62,
+              "w": 317,
+              "h": 65.7133
+            },
+            {
+              "x": 587,
+              "y": 343.3333,
+              "w": 317,
+              "h": 43.9533
+            },
+            {
+              "x": 587,
+              "y": 387.2867,
+              "w": 317,
+              "h": 65.7133
+            }
+          ],
+          "selectable": true,
+          "supportedOps": [
+            "setColumns",
+            "setText",
+            "setEmphasis"
+          ],
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 24,
+              "endLine": 24
+            },
+            {
+              "file": "slides.typ",
+              "startLine": 25,
+              "endLine": 25
+            },
+            {
+              "file": "slides.typ",
+              "startLine": 26,
+              "endLine": 26
+            },
+            {
+              "file": "slides.typ",
+              "startLine": 27,
+              "endLine": 27
+            },
+            {
+              "file": "slides.typ",
+              "startLine": 28,
+              "endLine": 28
+            },
+            {
+              "file": "slides.typ",
+              "startLine": 29,
+              "endLine": 29
+            }
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "elementId": "1-0",
+          "bbox": {
+            "x": 56,
+            "y": 18,
+            "w": 848,
+            "h": 79
+          },
+          "role": "title",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 19,
+              "endLine": 19
+            }
+          ]
+        },
+        {
+          "elementId": "1-1",
+          "bbox": {
+            "x": 56,
+            "y": 480,
+            "w": 783,
+            "h": 34
+          },
+          "role": "decoration",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 20,
+              "endLine": 20
+            }
+          ]
+        },
+        {
+          "elementId": "1-2",
+          "bbox": {
+            "x": 862,
+            "y": 480,
+            "w": 42,
+            "h": 34
+          },
+          "role": "decoration",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 21,
+              "endLine": 21
+            }
+          ]
+        },
+        {
+          "elementId": "1-3",
+          "ownerBlockId": "timing",
+          "bbox": {
+            "x": 56,
+            "y": 229.5,
+            "w": 495,
+            "h": 112
+          },
+          "role": "content",
+          "kind": "table",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 22,
+              "endLine": 22
+            }
+          ]
+        },
+        {
+          "elementId": "1-4",
+          "ownerBlockId": "results",
+          "itemId": "item-0",
+          "bbox": {
+            "x": 587,
+            "y": 112,
+            "w": 317,
+            "h": 43.9533
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 24,
+              "endLine": 24
+            }
+          ]
+        },
+        {
+          "elementId": "1-5",
+          "ownerBlockId": "results",
+          "itemId": "item-0",
+          "bbox": {
+            "x": 587,
+            "y": 155.9533,
+            "w": 317,
+            "h": 65.7133
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 25,
+              "endLine": 25
+            }
+          ]
+        },
+        {
+          "elementId": "1-6",
+          "ownerBlockId": "results",
+          "itemId": "item-1",
+          "bbox": {
+            "x": 587,
+            "y": 227.6667,
+            "w": 317,
+            "h": 43.9533
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 26,
+              "endLine": 26
+            }
+          ]
+        },
+        {
+          "elementId": "1-7",
+          "ownerBlockId": "results",
+          "itemId": "item-1",
+          "bbox": {
+            "x": 587,
+            "y": 271.62,
+            "w": 317,
+            "h": 65.7133
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 27,
+              "endLine": 27
+            }
+          ]
+        },
+        {
+          "elementId": "1-8",
+          "ownerBlockId": "results",
+          "itemId": "item-2",
+          "bbox": {
+            "x": 587,
+            "y": 343.3333,
+            "w": 317,
+            "h": 43.9533
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 28,
+              "endLine": 28
+            }
+          ]
+        },
+        {
+          "elementId": "1-9",
+          "ownerBlockId": "results",
+          "itemId": "item-2",
+          "bbox": {
+            "x": 587,
+            "y": 387.2867,
+            "w": 317,
+            "h": 65.7133
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 29,
+              "endLine": 29
+            }
+          ]
+        }
+      ],
+      "diagnostics": [],
+      "preview": {
+        "assetId": "ff1465b9-a198-4855-a952-dc4651008fdb-1",
+        "format": "png",
+        "widthPx": 1280,
+        "heightPx": 720,
+        "contentHash": "sha256:f676d600b409c6c2cc4e7cf1511fcf32817418126ad7e903a50c7ef7bc14cb4d"
+      }
+    },
+    {
+      "slideId": "s3",
+      "pageNumber": 3,
+      "anchors": [
+        {
+          "blockId": "summary",
+          "type": "slide-two-col",
+          "bbox": {
+            "x": 56,
+            "y": 112,
+            "w": 848,
+            "h": 347
+          },
+          "hitRegions": [
+            {
+              "x": 70,
+              "y": 112,
+              "w": 375,
+              "h": 347
+            },
+            {
+              "x": 515,
+              "y": 112,
+              "w": 375,
+              "h": 347
+            }
+          ],
+          "selectable": true,
+          "supportedOps": [
+            "setText",
+            "setEmphasis"
+          ],
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 36,
+              "endLine": 36
+            },
+            {
+              "file": "slides.typ",
+              "startLine": 37,
+              "endLine": 37
+            }
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "elementId": "2-0",
+          "bbox": {
+            "x": 56,
+            "y": 18,
+            "w": 848,
+            "h": 79
+          },
+          "role": "title",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 33,
+              "endLine": 33
+            }
+          ]
+        },
+        {
+          "elementId": "2-1",
+          "bbox": {
+            "x": 56,
+            "y": 480,
+            "w": 783,
+            "h": 34
+          },
+          "role": "decoration",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 34,
+              "endLine": 34
+            }
+          ]
+        },
+        {
+          "elementId": "2-2",
+          "bbox": {
+            "x": 862,
+            "y": 480,
+            "w": 42,
+            "h": 34
+          },
+          "role": "decoration",
+          "kind": "text",
+          "selectable": false,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 35,
+              "endLine": 35
+            }
+          ]
+        },
+        {
+          "elementId": "2-3",
+          "ownerBlockId": "summary",
+          "bbox": {
+            "x": 70,
+            "y": 112,
+            "w": 375,
+            "h": 347
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 36,
+              "endLine": 36
+            }
+          ]
+        },
+        {
+          "elementId": "2-4",
+          "ownerBlockId": "summary",
+          "bbox": {
+            "x": 515,
+            "y": 112,
+            "w": 375,
+            "h": 347
+          },
+          "role": "content",
+          "kind": "text",
+          "selectable": true,
+          "sourceSpans": [
+            {
+              "file": "slides.typ",
+              "startLine": 37,
+              "endLine": 37
+            }
+          ]
+        }
+      ],
+      "diagnostics": [],
+      "preview": {
+        "assetId": "ff1465b9-a198-4855-a952-dc4651008fdb-2",
+        "format": "png",
+        "widthPx": 1280,
+        "heightPx": 720,
+        "contentHash": "sha256:c6cfd3f546a9137375f44a0c94df4d01e5f85ad5e3b18c30dd471faef7edc965"
+      }
+    }
+  ]
+}

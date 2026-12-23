@@ -7,6 +7,7 @@ import { typstRenderer } from './typst.ts'
 import { createAsk } from './model.ts'
 import { planPresentation } from './intent.ts'
 import { maxGeneratedPages, parse, generateSchema } from './protocol.ts'
+import { loadDocument } from './bundle.ts'
 import { exportDeck } from './export.ts'
 
 const demoText='校园图书检索模拟实验。使用同一组100次查询对比优化前后的检索表现。优化前平均耗时80毫秒，优化后平均耗时50毫秒。平均缩短30毫秒，降幅37.5%。两组各命中92次，准确率均为92%。本次没有测试并发请求。'
@@ -21,6 +22,14 @@ async function main(){
   const raw=args.input?(await readFile(args.input,'utf8')).replace(/^\uFEFF/,''):demoText
   const data=args.input && extname(args.input).toLowerCase()==='.json' ? JSON.parse(raw) : undefined
   requireValid(!args.input || ['.txt','.md','.json'].includes(extname(args.input).toLowerCase()),'INPUT','仅支持 .txt、.md 和 .json 输入')
+  if(args.input && data?.schema){
+    requireValid(!args.block&&!args.instruction&&!args.image&&!args.theme&&!args.pages,'INPUT','请通过 ProjectSession 修改正式文稿')
+    const {document,blobs}=await loadDocument(args.input)
+    const out=await exportDeck(document,{blobs,outputRoot:args.output,
+      visualReview:args['visual-review']?visualReviewer(modelFromEnv()):undefined})
+    console.log('PowerPoint',out.pptx,'PDF',out.pdf)
+    return
+  }
   if(args.input && extname(args.input).toLowerCase()==='.json') {
     requireValid(data?.slides || (data?.project && data?.request),'INPUT','需要 slides.json 或包含 project、request 的 JSON 请求')
   }
