@@ -11,7 +11,7 @@ export type Label = Rect & { kind:'text', value:string, size:number, bold:boolea
 type Table = Rect & { kind:'table', rows:string[][], widths:number[], size:number, color:string, stripe:string }
 type Graph = Rect & { kind:'chart', chart:Extract<Block,{type:'chart'}>, color:string, ink:string }
 type Photo = Rect & { kind:'image', data:string, alt:string }
-export type Part = (Label | Table | Graph | Photo) & {ownerBlockId?:string, itemIndex?:number}
+export type Part = (Label | Table | Graph | Photo) & {ownerBlockId?:string, itemIndex?:number, itemField?:'title'|'body'}
 export type Page = { slide:Slide, style:Style, design:Design, panels:(Rect & {color:string})[], background:string, parts: Part[], boxes:Box[], repairs:string[] }
 export const W = 960, H = 540
 export const font = 'Microsoft YaHei'
@@ -76,7 +76,9 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
   const parts:Part[]=[],boxes:Box[]=[],panels:Page['panels']=[]
   const panel=(x:number,y:number,w:number,h:number,color:string)=>panels.push({x,y,w,h,color})
   const label=(r:Rect,value:string,size:number,bold=false,color=t.ink,center=false,bullet=false,face?:string)=>{
-    parts.push({...r,kind:'text',value,size,bold,color,center,bullet,face})
+    const part:Part={...r,kind:'text',value,size,bold,color,center,bullet,face}
+    parts.push(part)
+    return part
   }
   const full=(y:number,h:number)=>({x:margin,y,w:width,h})
   const long=length(slide.title)>width/(minimal?37:34)*.95
@@ -228,13 +230,18 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
         const rowH=Math.min(r.h/rows,215), origin=r.y+(r.h-rows*rowH)/2
         b.items.forEach((item,j)=>{
           const x=r.x+j%b.columns*step, y=origin+Math.floor(j/b.columns)*rowH
+          const cardLabel=(field:'title'|'body',box:Rect,size:number,bold:boolean,color:string)=>{
+            const part=label(box,item[field],size,bold,color)
+            part.itemIndex=j
+            part.itemField=field
+          }
           if (b.columns===1 && r.w>500) {
-            label({x,y,w:r.w*.28,h:rowH-8},item.title,22,true,t.accent)
-            label({x:x+r.w*.31,y,w:r.w*.69,h:rowH-8},item.body,21,b.emphasis,col)
+            cardLabel('title',{x,y,w:r.w*.28,h:rowH-8},22,true,t.accent)
+            cardLabel('body',{x:x+r.w*.31,y,w:r.w*.69,h:rowH-8},21,b.emphasis,col)
           } else {
             const headH=Math.min(rowH*.38,68)
-            label({x,y,w:step-28,h:headH},item.title,24,true,t.accent)
-            label({x,y:y+headH,w:step-28,h:rowH-headH-6},item.body,20,b.emphasis,col)
+            cardLabel('title',{x,y,w:step-28,h:headH},24,true,t.accent)
+            cardLabel('body',{x,y:y+headH,w:step-28,h:rowH-headH-6},20,b.emphasis,col)
           }
         })
         break
@@ -268,7 +275,6 @@ export function layout(slide:Slide, theme:Theme, index:number, design=designPage
     for(let j=start;j<parts.length;j++){
       const part=parts[j]!
       part.ownerBlockId=b.blockId
-      if(b.type==='card-grid') part.itemIndex=Math.floor((j-start)/2)
     }
   })
   checkRects(slide.slideId,parts)

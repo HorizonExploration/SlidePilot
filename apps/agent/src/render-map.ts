@@ -18,11 +18,11 @@ export function makeMap(doc:DocumentV1,result:Result,previews:Buffer[],
         const itemId=owner?.type==='card-grid'&&part.itemIndex!==undefined?owner.items[part.itemIndex]!.itemId:undefined
         return {elementId:i+'-'+j,ownerBlockId:part.ownerBlockId,itemId,kind:part.kind,bbox:box(part),
           role:owner?'content':part.kind==='text'&&part.value===slide.title?'title':'decoration',
-          selectable:!!owner,sourceSpans:[{file:'slides.typ',...result.elementLines[i]![j]}]}
+          selectable:!!owner&&(owner.type!=='card-grid'||!!itemId),sourceSpans:[{file:'slides.typ',...result.elementLines[i]![j]}]}
       })
       const anchors=boxes.map(b=>{
         const type=slide.blocks.find(v=>v.blockId===b.blockId)!.type
-        const children=elements.filter(e=>e.ownerBlockId===b.blockId)
+        const children=elements.filter(e=>e.ownerBlockId===b.blockId&&e.selectable)
         return {blockId:b.blockId,type,bbox:box(b),hitRegions:children.map(e=>e.bbox),selectable:true,
           supportedOps:capabilities(type),sourceSpans:children.flatMap(e=>e.sourceSpans)}
       })

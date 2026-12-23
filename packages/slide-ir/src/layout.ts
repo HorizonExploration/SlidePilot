@@ -76,19 +76,81 @@ export const selectionSchema=z.strictObject({
   method:z.enum(['click','rectangle','lasso']),selectedBlockId:id.optional(),itemId:id.optional(),
   candidates:z.array(z.strictObject({blockId:id,itemId:id.optional(),coverage:z.number().min(0).max(1)}))
 })
+function lasso(points:Point[]){
+  requireValid(points.length<=2048&&points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),
+    'INVALID_SELECTION','无效套索坐标')
+  const same=(a:Point,b:Point)=>a.x===b.x&&a.y===b.y
+  const poly=points.filter((v,i)=>!i||!same(points[i-1]!,v))
+  if(poly.length&&same(poly[0]!,poly.at(-1)!))poly.pop()
+  const cross=(a:Point,b:Point,c:Point)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
+  const apart=(a:number,b:number,c:number,d:number)=>Math.max(a,b)<Math.min(c,d)||Math.max(c,d)<Math.min(a,b)
+  requireValid(poly.length>=3&&poly.some(p=>cross(poly[0]!,poly[1]!,p)!==0),'INVALID_SELECTION','请圈出有效区域')
+  for(let i=0;i<poly.length;i++)for(let j=i+2;j<poly.length;j++){
+    if(!i&&j===poly.length-1)continue
+    const a=poly[i]!,b=poly[i+1]!,c=poly[j]!,d=poly[(j+1)%poly.length]!
+    if(apart(a.x,b.x,c.x,d.x)||apart(a.y,b.y,c.y,d.y))continue
+    requireValid(cross(a,b,c)*cross(a,b,d)>0||cross(c,d,a)*cross(c,d,b)>0,
+      'INVALID_SELECTION','套索自交，请重新圈选')
+  }
+  return poly
+}
+
+// Integrate disjoint strips of the rectangle union. Overlapping glyph boxes count once.
+function coverage(poly:Point[],boxes:Rect[]){
+  const xs=[...new Set(boxes.flatMap(b=>[b.x,b.x+b.w]))].sort((a,b)=>a-b)
+  let area=0,covered=0
+  for(let i=1;i<xs.length;i++){
+    const x=xs[i-1]!,w=xs[i]!-x
+    let bottom=-Infinity
+    for(const b of boxes.filter(r=>r.x<=x&&r.x+r.w>x).sort((a,b)=>a.y-b.y)){
+      const y=Math.max(b.y,bottom)
+      bottom=Math.max(bottom,b.y+b.h)
+      if(bottom<=y)continue
+      area+=w*(bottom-y)
+      covered+=intersection(poly,{x,y,w,h:bottom-y})
+    }
+  }
+  return area?Math.min(1,covered/area):0
+}
+
 export function select(map:LayoutMap,slideId:string,shape:Point|Rect|Point[]){
   const p=map.pages.find(v=>v.slideId===slideId)
   requireValid(p&&map.documentRef.kind==='revision','INVALID_SELECTION','请选择正式版本中的页面')
   const method=Array.isArray(shape)?'lasso':'w' in shape?'rectangle':'click'
-  const poly=Array.isArray(shape)?shape:'w' in shape?[{x:shape.x,y:shape.y},{x:shape.x+shape.w,y:shape.y},
+  if(!Array.isArray(shape))requireValid(Number.isFinite(shape.x)&&Number.isFinite(shape.y)&&
+    (!('w' in shape)||(shape.w>0&&shape.h>0&&Number.isFinite(shape.w+shape.h))),'INVALID_SELECTION','无效选区')
+  const poly=Array.isArray(shape)?lasso(shape):'w' in shape?[{x:shape.x,y:shape.y},{x:shape.x+shape.w,y:shape.y},
     {x:shape.x+shape.w,y:shape.y+shape.h},{x:shape.x,y:shape.y+shape.h}]:null
   const contains=(b:Rect)=>!Array.isArray(shape)&&shape.x>=b.x&&shape.x<b.x+b.w&&shape.y>=b.y&&shape.y<b.y+b.h
-  const candidates=p.anchors.filter(a=>a.selectable).map(a=>{
-    const regions=a.hitRegions
-    const coverage=poly?regions.reduce((n,b)=>n+intersection(poly,b),0)/regions.reduce((n,b)=>n+b.w*b.h,0):Number(regions.some(contains))
-    const itemId=!poly?p.elements.find(e=>e.ownerBlockId===a.blockId&&contains(e.bbox))?.itemId:undefined
-    return {blockId:a.blockId,coverage:Math.min(1,coverage),itemId}
-  }).filter(c=>c.coverage>=.3).sort((a,b)=>b.coverage-a.coverage)
+  const score=(regions:Rect[])=>poly?coverage(poly,regions):Number(regions.some(contains))
+  const candidates:z.infer<typeof selectionSchema>['candidates']=[]
+  for(const a of p.anchors){
+    if(!a.selectable)continue
+    const {blockId}=a
+    if(a.type!=='card-grid'){
+      const group=score(a.hitRegions)
+      if(group>=.3)candidates.push({blockId,coverage:group})
+      continue
+    }
+    const items=new Map<string,Rect[]>()
+    for(const e of p.elements){
+      if(e.ownerBlockId!==blockId||!e.selectable||!e.itemId||e.role==='decoration')continue
+      if(!items.has(e.itemId))items.set(e.itemId,[])
+      items.get(e.itemId)!.push(e.bbox)
+    }
+    // A title alone may select its card, but never the entire group.
+    const cards=Array.from(items,([itemId,boxes])=>({itemId,boxes,ratio:score(boxes)}))
+    const group=score(cards.flatMap(c=>c.boxes))
+    if(poly&&cards.length&&group>=.6&&cards.every(c=>c.ratio>=.6)){
+      candidates.push({blockId,coverage:group})
+      if(cards.length>1)continue
+    }
+    for(const {itemId,boxes,ratio} of cards){
+      const hit=Math.max(ratio,...boxes.map(b=>score([b])))
+      if(hit>=.3)candidates.push({blockId,itemId,coverage:hit})
+    }
+  }
+  candidates.sort((a,b)=>b.coverage-a.coverage)
   const winner=candidates.length===1&&candidates[0]!.coverage>=.6?candidates[0]:undefined
   return selectionSchema.parse({schema:'slidepilot.selection/1',projectId:map.projectId,revision:map.documentRef.revision,
     renderId:map.renderId,slideId,method,candidates,selectedBlockId:winner?.blockId,itemId:winner?.itemId})
