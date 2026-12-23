@@ -1,5 +1,11 @@
 import { isDeepStrictEqual } from 'node:util'
-import { AgentError, requireValid, type DocumentV1, type Deck, type Slide, type Settings, type Source } from './protocol.ts'
+import { AgentError, requireValid, type DocumentV1, type Deck, type Slide, type Settings, type Source, type ReviewReport } from './protocol.ts'
+
+// V1 has no way to acknowledge unresolved evidence. Keep the report on the run.
+export function requireReviewed(report:ReviewReport){
+  requireValid(report.status!=='conflict','FACT_CONFLICT','实验数据与依据冲突，请核对任务审查报告')
+  requireValid(report.status!=='needs_review','FACT_REVIEW_REQUIRED','证据不足，请补充来源或调整指令')
+}
 
 export class PageIssue extends AgentError {
   readonly slideId: string

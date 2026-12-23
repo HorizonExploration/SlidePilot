@@ -2,7 +2,9 @@ import {DatabaseSync} from 'node:sqlite'
 import {isDeepStrictEqual} from 'node:util'
 import {makeMap} from './render-map.ts'
 import {typeset} from './typst.ts'
-import {reviewDocument} from './reviewer.ts'
+import {requireReviewed,reviewDocument} from './reviewer.ts'
+import {assessFacts,mergeBindings} from './evidence.ts'
+import {bindingSchema,type FactBinding,type ReviewReport} from './protocol.ts'
 import {modelFromEnv,type Model} from './model.ts'
 import {propose} from './candidate.ts'
 import {AgentError,confirmSchema,documentSchema,draftSchema,type DraftV1,eventSchema,layoutSchema,parse,requireValid,taskSchema,toDeck,
@@ -12,7 +14,7 @@ type Options={database?:string,blobs?:Blobs,model?:Model,ttlMs?:number,
   authorize?:(task:Task)=>Operation['op'][],onEvent?:(event:TaskEvent)=>void}
 type Preview={map:LayoutMap,png:string[],source:string}
 type Draft=DraftV1 & {preview:Preview}
-type Run={task:Task,events:TaskEvent[],draft?:Draft,result?:DocumentV1}
+type Run={task:Task,events:TaskEvent[],draft?:Draft,result?:DocumentV1,review?:ReviewReport}
 type Active={controller:AbortController,pending:Promise<Draft>,run:Run}
 
 function render(doc:DocumentV1,blobs:Blobs,ref?:LayoutMap['documentRef']){
@@ -38,7 +40,8 @@ export class ProjectSession {
     this.#blobs=new Map(options.blobs)
     this.#db=new DatabaseSync(options.database??':memory:')
     this.#db.exec(`CREATE TABLE IF NOT EXISTS versions(rev INTEGER PRIMARY KEY, doc TEXT, preview TEXT);
-      CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, data TEXT NOT NULL)`)
+      CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS revision_evidence(rev INTEGER PRIMARY KEY, data TEXT NOT NULL)`)
     try{
       this.#db.exec('CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, data TEXT NOT NULL)')
       if(!this.#db.prepare('SELECT 1 FROM versions LIMIT 1').get()){
@@ -61,6 +64,12 @@ export class ProjectSession {
     }
   }
   resources():Blobs{return new Map(this.#blobs)}
+  evidence(revision=this.read().revision):FactBinding[]{
+    const row=this.#db.prepare('SELECT data FROM revision_evidence WHERE rev=?').get(revision)
+    // A legacy snapshot has no certified facts.
+    if(!row){this.read(revision);return []}
+    return parse(bindingSchema.array(),JSON.parse(String(row.data)))
+  }
   close(){
     requireValid(!this.#active.size,'ACTIVE','任务正在执行')
     this.#db.close()
@@ -128,7 +137,7 @@ export class ProjectSession {
         const code=error instanceof AgentError?error.code:'INTERNAL'
         delete run.draft
         this.#emit(run,code==='REVISION_CONFLICT'?'conflicted':
-          ['NEEDS_SELECTION','NEEDS_CLARIFICATION'].includes(code)?'needs_clarification':'failed',{code})
+          ['NEEDS_SELECTION','NEEDS_CLARIFICATION','FACT_REVIEW_REQUIRED'].includes(code)?'needs_clarification':'failed',{code})
       }
       throw controller.signal.reason??error
     }).finally(()=>this.#active.delete(id))
@@ -148,11 +157,17 @@ export class ProjectSession {
         ?.anchors.some(a=>a.selectable&&a.blockId===t.target.blockId),'STALE_RENDER','选区已过期')
     }
     const permissions=this.#options.authorize?.(structuredClone(t))??['setColumns','setEmphasis','setText']
-    const {next,changes,ops}=await propose(base,t,{signal,emit,blobs:this.#blobs,model:this.#options.model??modelFromEnv(),
-      history:rev=>this.read(rev),permissions})
-    emit('rendering')
     const draftId=crypto.randomUUID()
+    const inspect=(candidate:DocumentV1)=>{
+      signal.throwIfAborted()
+      run.review=assessFacts(base,candidate,t,draftId)
+      requireReviewed(run.review)
+    }
+    const {next,changes,ops}=await propose(base,t,{signal,emit,blobs:this.#blobs,model:this.#options.model??modelFromEnv(),
+      history:rev=>this.read(rev),permissions,inspect})
     const candidate=parse(documentSchema,next)
+    if(!run.review)inspect(candidate)
+    emit('rendering')
     const rendered=render(candidate,this.#blobs,{kind:'draft',draftId,baseRevision})
     const {preview}=rendered
     emit('reviewing')
@@ -203,17 +218,26 @@ export class ProjectSession {
     requireValid(!allowed||draft.ops.every(op=>allowed.includes(op.op)),'OUT_OF_SCOPE','权限已变更')
     this.#db.exec('BEGIN IMMEDIATE')
     try{
-      if(this.read().revision!==c.baseRevision){
+      const base=this.read()
+      if(base.revision!==c.baseRevision){
         delete run.draft
         this.#emit(run,'conflicted',{code:'REVISION_CONFLICT'},false)
       }else{
+        const doc=parse(documentSchema,draft.candidate)
+        const review=assessFacts(base,doc,run.task,c.draftId)
+        requireValid(isDeepStrictEqual(review,run.review)&&
+          (run.task.mode==='restore'||isDeepStrictEqual(base.deck.sources,doc.deck.sources)),
+          'STALE_REVIEW','来源、草稿或核验规则变化，请重新发起任务')
+        requireReviewed(review)
+        const bindings=run.task.mode==='restore'?this.evidence(run.task.targetRevision):
+          mergeBindings(this.evidence(base.revision),review,run.task)
         this.#emit(run,'committing',undefined,false)
-        const doc=draft.candidate
         doc.revision=c.baseRevision+1
         doc.metadata.updatedAt=new Date().toISOString()
         const p=draft.preview
         p.map=layoutSchema.parse({...p.map,renderId:crypto.randomUUID(),documentRef:{kind:'revision',revision:doc.revision}})
         this.#insert(doc,p)
+        this.#db.prepare('INSERT INTO revision_evidence VALUES(?,?)').run(doc.revision,JSON.stringify(bindings))
         run.result=doc
         delete run.draft
         this.#emit(run,'completed',{previousRevision:c.baseRevision,revision:doc.revision,affectedSlideIds:ready.affectedSlideIds},false)

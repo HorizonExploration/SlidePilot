@@ -1,5 +1,5 @@
 import {isDeepStrictEqual} from 'node:util'
-import {SlideAgent} from './agent.ts'
+import {SlideAgent,type Draft} from './agent.ts'
 import {proposeCardText} from './scope.ts'
 import {generatePage} from './generation.ts'
 import {createAsk,type Model} from './model.ts'
@@ -10,7 +10,7 @@ import {capabilities,generateSchema,migrateDeck,parse,requireValid,toDeck,
 export type ChangeRecord={kind:string,slideId?:string,blockId?:string,itemId?:string,field?:string,before?:unknown,after?:unknown}
 type Edit=Extract<Task,{mode:'edit'}>
 type Options={model:Model,blobs:Blobs,signal:AbortSignal,emit:(state:TaskEvent['state'])=>void,
-  history:(revision:number)=>DocumentV1,permissions:Operation['op'][]}
+  history:(revision:number)=>DocumentV1,permissions:Operation['op'][],inspect:(candidate:DocumentV1)=>void}
 
 function target(doc:DocumentV1,t:Edit){
   const slide=doc.deck.slides.find(s=>s.slideId===t.target.slideId)
@@ -27,11 +27,11 @@ function indexFor(b:ReturnType<typeof target>,key?:string){
 const numbers=(v:unknown)=>String(v).normalize('NFKC').match(/[+-]?\d+(?:\.\d+)?%?/g)??[]
 
 export async function propose(base:DocumentV1,t:Task,o:Options){
-  const next=structuredClone(base)
+  let next=structuredClone(base)
   const {projectId,requestId,baseRevision}=t
   const {deck}=next
   const changes:ChangeRecord[]=[]
-  const operations=[]
+  const operations:Extract<Edit['intent'],{kind:'operations'}>['ops']=[]
   const settings=base.settings
   const legacy=toDeck(base,o.blobs)
   if(t.mode==='restore'){
@@ -60,7 +60,54 @@ export async function propose(base:DocumentV1,t:Task,o:Options){
     }
     page.blocks=blocks
   }else{
-    const agent=new SlideAgent({model:o.model,renderer:typstRenderer(deck.theme.themeId),onEvent:e=>{
+    const beforeRender=(draft:Pick<Draft,'deck'|'ops'|'changes'>)=>{
+      // A layout retry must start from the same frozen revision.
+      changes.length=0
+      operations.length=0
+      next=structuredClone(base)
+      const deck=next.deck
+      if(t.mode==='generate'){
+        for(const s of deck.slides) changes.push({kind:'slideRemoved',slideId:s.slideId})
+        deck.slides=migrateDeck(draft.deck).document.deck.slides
+        for(const s of deck.slides){
+          s.slideId=crypto.randomUUID()
+          for(const b of s.blocks)b.blockId=crypto.randomUUID()
+          changes.push({kind:'slideAdded',slideId:s.slideId})
+        }
+      }else{
+        const b=target(next,t)
+        const item=indexFor(b,t.target.itemId)
+        // Replay the small approved diff against the canonical document. Never replace it with model JSON.
+        for(const [i,change] of draft.changes.entries()){
+          const op=draft.ops[i]!
+          const {before,after}=change
+          if(t.constraints?.preserveNumbers&&op.op==='setText')
+            requireValid(isDeepStrictEqual(numbers(before),numbers(after)),'OUT_OF_SCOPE','不允许修改数字')
+          let itemId:string|undefined
+          let field=change.field
+          if(op.op==='setText'&&op.itemIndex!==undefined){
+            requireValid(b.type==='card-grid'&&(item===undefined||item===op.itemIndex),'OUT_OF_SCOPE','卡片不匹配')
+            const card=b.items[op.itemIndex]!
+            itemId=card.itemId
+            field=op.field
+            Object.assign(card,{[field]:after})
+            const {itemIndex,...rest}=op
+            operations.push({...rest,itemId})
+          }else{
+            requireValid(item===undefined,'OUT_OF_SCOPE','不能修改整组')
+            Object.assign(b,{[field]:after})
+            if(op.op==='setText'){
+              const {itemIndex,...publicOp}=op
+              operations.push(publicOp)
+            }else operations.push(op)
+          }
+          changes.push({kind:'field',slideId:t.target.slideId,blockId:b.blockId,itemId,field,before,after})
+        }
+        requireValid(isDeepStrictEqual(toDeck(next,o.blobs),draft.deck),'OUT_OF_SCOPE','实际修改与操作不一致')
+      }
+      o.inspect(next)
+    }
+    const agent=new SlideAgent({model:o.model,beforeRender,renderer:typstRenderer(deck.theme.themeId),onEvent:e=>{
       if(!['awaiting_confirmation','failed','cancelled'].includes(e.state))o.emit(e.state)
     }})
     agent.open({projectId,revision:baseRevision,settings,deck:legacy})
@@ -72,15 +119,8 @@ export async function propose(base:DocumentV1,t:Task,o:Options){
       return pending.finally(()=>o.signal.removeEventListener('abort',cancel))
     }
     if(t.mode==='generate'){
-      const draft=await start({mode:'generate',projectId,requestId,baseRevision,instruction:t.instruction,
+      await start({mode:'generate',projectId,requestId,baseRevision,instruction:t.instruction,
         pageCount:t.pageCount,sources:legacy.sources,outline:t.outline})
-      for(const s of deck.slides) changes.push({kind:'slideRemoved',slideId:s.slideId})
-      deck.slides=migrateDeck(draft.deck).document.deck.slides
-      for(const s of deck.slides){
-        s.slideId=crypto.randomUUID()
-        for(const b of s.blocks)b.blockId=crypto.randomUUID()
-        changes.push({kind:'slideAdded',slideId:s.slideId})
-      }
     }else{
       const b=target(next,t)
       const item=indexFor(b,t.target.itemId)
@@ -101,35 +141,8 @@ export async function propose(base:DocumentV1,t:Task,o:Options){
         const title=deck.slides.find(s=>s.slideId===t.target.slideId)!.title
         ops=await proposeCardText(createAsk(o.model,settings.localOnly,o.signal),instruction,title,b.items[item]!,b.blockId,item)
       }
-      const draft=await start({mode:'edit',projectId,requestId,baseRevision,slideId:t.target.slideId,
+      await start({mode:'edit',projectId,requestId,baseRevision,slideId:t.target.slideId,
         targetIds:[b.blockId],instruction,allowedOps,ops})
-      // Replay the small approved diff against the canonical document. Never replace it with model JSON.
-      for(const [i,change] of draft.changes.entries()){
-        const op=draft.ops[i]!
-        const {before,after}=change
-        if(t.constraints?.preserveNumbers&&op.op==='setText')
-          requireValid(isDeepStrictEqual(numbers(before),numbers(after)),'OUT_OF_SCOPE','不允许修改数字')
-        let itemId:string|undefined
-        let field=change.field
-        if(op.op==='setText'&&op.itemIndex!==undefined){
-          requireValid(b.type==='card-grid'&&(item===undefined||item===op.itemIndex),'OUT_OF_SCOPE','卡片不匹配')
-          const card=b.items[op.itemIndex]!
-          itemId=card.itemId
-          field=op.field
-          Object.assign(card,{[field]:after})
-          const {itemIndex,...rest}=op
-          operations.push({...rest,itemId})
-        }else{
-          requireValid(item===undefined,'OUT_OF_SCOPE','不能修改整组')
-          Object.assign(b,{[field]:after})
-          if(op.op==='setText'){
-            const {itemIndex,...publicOp}=op
-            operations.push(publicOp)
-          }else operations.push(op)
-        }
-        changes.push({kind:'field',slideId:t.target.slideId,blockId:b.blockId,itemId,field,before,after})
-      }
-      requireValid(isDeepStrictEqual(toDeck(next,o.blobs),draft.deck),'OUT_OF_SCOPE','实际修改与操作不一致')
     }
   }
   return {next,changes,ops:operations}

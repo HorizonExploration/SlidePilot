@@ -26,13 +26,15 @@ type Entry = {
   request: Request, controller: AbortController, events: Progress[], draft?: Draft,
   committed?: Snapshot, pending: Promise<Draft>, start: number
 }
-type Options = { model?: Model, renderer?: Renderer, onEvent?: (event: Progress) => void }
+type Options = { model?: Model, renderer?: Renderer, onEvent?: (event: Progress) => void,
+  beforeRender?: (candidate:Pick<Draft,'deck'|'changes'|'ops'>)=>void }
 const key = (projectId: string, requestId: string) => JSON.stringify([projectId, requestId])
 
 export class SlideAgent {
   #model: Model
   #renderer?: Renderer
   #listener?: Options['onEvent']
+  #beforeRender?: Options['beforeRender']
   #memory = new ProjectMemory()
   #runs = new Map<string, Entry>()
 
@@ -40,6 +42,7 @@ export class SlideAgent {
     this.#model = options.model ?? modelFromEnv()
     this.#renderer = options.renderer
     this.#listener = options.onEvent
+    this.#beforeRender = options.beforeRender
   }
 
   open(project: Project) { this.#memory.open(project) }
@@ -170,6 +173,7 @@ export class SlideAgent {
           changes = candidate.changes
           ops = candidate.ops
           emit('reviewing')
+          this.#beforeRender?.(structuredClone({deck,changes,ops}))
           if (renderer && baseline) {
             const rendered = inspectRender(await renderer(structuredClone(deck), signal), deck, baseline.boxes, block.blockId)
             requireValid(rendered.width === baseline.width && rendered.height === baseline.height, 'LAYOUT_DRIFT', '画布尺寸发生变化')
@@ -205,6 +209,7 @@ export class SlideAgent {
       for (let i = 0; i < pages.length; i++) await generate(i)
       for (;;) {
         emit('reviewing')
+        this.#beforeRender?.(structuredClone({deck,changes,ops}))
         if (!renderer) break
         const result = await renderer(structuredClone(deck), signal)
         signal.throwIfAborted()
