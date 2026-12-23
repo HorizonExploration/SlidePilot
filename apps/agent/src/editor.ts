@@ -37,9 +37,13 @@ export function selectBlock(deck: Deck, request: Edit) {
   return { slide, block }
 }
 
+export function preservesText(instruction:string) {
+  return /(原文|文字|内容|数据|文本).{0,8}(不变|别动|不要改|保留|不改)|保持原文|只改(布局|排版|样式)/u.test(instruction)
+}
+
 function permission(request: Edit) {
   const allowed = new Set(request.allowedOps ?? ['setColumns', 'setEmphasis'])
-  if (/(原文|文字|内容|数据|文本).{0,8}(不变|别动|不要改|保留|不改)|保持原文|只改(布局|排版|样式)/u.test(request.instruction)) {
+  if (preservesText(request.instruction)) {
     allowed.delete('setText')
   }
   return allowed

@@ -1,5 +1,6 @@
 import {isDeepStrictEqual} from 'node:util'
 import {SlideAgent} from './agent.ts'
+import {proposeCardText} from './scope.ts'
 import {generatePage} from './generation.ts'
 import {createAsk,type Model} from './model.ts'
 import {typstRenderer} from './typst.ts'
@@ -63,9 +64,15 @@ export async function propose(base:DocumentV1,t:Task,o:Options){
       if(!['awaiting_confirmation','failed','cancelled'].includes(e.state))o.emit(e.state)
     }})
     agent.open({projectId,revision:baseRevision,settings,deck:legacy})
-    o.signal.addEventListener('abort',()=>agent.cancel(projectId,requestId),{once:true})
+    const start=(input:Parameters<SlideAgent['run']>[0])=>{
+      o.signal.throwIfAborted()
+      const cancel=()=>agent.cancel(projectId,requestId)
+      const pending=agent.run(input)
+      o.signal.addEventListener('abort',cancel,{once:true})
+      return pending.finally(()=>o.signal.removeEventListener('abort',cancel))
+    }
     if(t.mode==='generate'){
-      const draft=await agent.run({mode:'generate',projectId,requestId,baseRevision,instruction:t.instruction,
+      const draft=await start({mode:'generate',projectId,requestId,baseRevision,instruction:t.instruction,
         pageCount:t.pageCount,sources:legacy.sources,outline:t.outline})
       for(const s of deck.slides) changes.push({kind:'slideRemoved',slideId:s.slideId})
       deck.slides=migrateDeck(draft.deck).document.deck.slides
@@ -80,13 +87,21 @@ export async function propose(base:DocumentV1,t:Task,o:Options){
       const allowedOps=capabilities(b.type).filter(k=>o.permissions.includes(k)&&
         !(k==='setText'&&t.constraints?.preserveText)&& (item===undefined||k==='setText'))
       requireValid(allowedOps.length,'OUT_OF_SCOPE','目标没有可用操作')
-      const ops=t.intent.kind==='operations'?t.intent.ops.map(op=>{
+      let ops:Operation[]|undefined=t.intent.kind==='operations'?t.intent.ops.map(op=>{
         if(op.op!=='setText')return op
         const {itemId,...rest}=op
-        return {...rest,itemIndex:indexFor(b,itemId??t.target.itemId)}
+        requireValid(!itemId||!t.target.itemId||itemId===t.target.itemId,'OUT_OF_SCOPE','卡片不匹配')
+        const itemIndex=indexFor(b,itemId??t.target.itemId)
+        return itemIndex===undefined?rest:{...rest,itemIndex}
       }):undefined
       const instruction=t.intent.kind==='instruction'?t.intent.text:'执行指定操作'
-      const draft=await agent.run({mode:'edit',projectId,requestId,baseRevision,slideId:t.target.slideId,
+      if(!ops&&item!==undefined){
+        requireValid(b.type==='card-grid'&&allowedOps.includes('setText'),'OUT_OF_SCOPE','卡片文字不可编辑')
+        o.emit('editing')
+        const title=deck.slides.find(s=>s.slideId===t.target.slideId)!.title
+        ops=await proposeCardText(createAsk(o.model,settings.localOnly,o.signal),instruction,title,b.items[item]!,b.blockId,item)
+      }
+      const draft=await start({mode:'edit',projectId,requestId,baseRevision,slideId:t.target.slideId,
         targetIds:[b.blockId],instruction,allowedOps,ops})
       // Replay the small approved diff against the canonical document. Never replace it with model JSON.
       for(const [i,change] of draft.changes.entries()){
@@ -107,7 +122,10 @@ export async function propose(base:DocumentV1,t:Task,o:Options){
         }else{
           requireValid(item===undefined,'OUT_OF_SCOPE','不能修改整组')
           Object.assign(b,{[field]:after})
-          operations.push(op)
+          if(op.op==='setText'){
+            const {itemIndex,...publicOp}=op
+            operations.push(publicOp)
+          }else operations.push(op)
         }
         changes.push({kind:'field',slideId:t.target.slideId,blockId:b.blockId,itemId,field,before,after})
       }

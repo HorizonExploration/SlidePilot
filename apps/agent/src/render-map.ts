@@ -16,7 +16,7 @@ export function makeMap(doc:DocumentV1,result:Result,previews:Buffer[],
       const elements=parts.map((part,j)=>{
         const owner=doc.deck.slides[i]!.blocks.find(b=>b.blockId===part.ownerBlockId)
         const itemId=owner?.type==='card-grid'&&part.itemIndex!==undefined?owner.items[part.itemIndex]!.itemId:undefined
-        return {elementId:i+'-'+j,ownerBlockId:part.ownerBlockId,itemId,kind:part.kind,bbox:box(part),
+        return {elementId:i+'-'+j,...(part.ownerBlockId&&{ownerBlockId:part.ownerBlockId}),...(itemId&&{itemId}),kind:part.kind,bbox:box(part),
           role:owner?'content':part.kind==='text'&&part.value===slide.title?'title':'decoration',
           selectable:!!owner&&(owner.type!=='card-grid'||!!itemId),sourceSpans:[{file:'slides.typ',...result.elementLines[i]![j]}]}
       })

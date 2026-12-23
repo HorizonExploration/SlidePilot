@@ -158,10 +158,16 @@ export class ProjectSession {
     emit('reviewing')
     if(t.mode==='edit'){
       const before=typeset(toDeck(base,this.#blobs),base.deck.theme.themeId)
-      const protectedParts=(pages:typeof before.pages)=>pages.map(p=>({
-        parts:p.parts.filter(v=>v.ownerBlockId!==t.target.blockId),panels:p.panels,background:p.background
-      }))
-      requireValid(isDeepStrictEqual(protectedParts(before.pages),protectedParts(rendered.pages)),
+      const protectedParts=(pages:typeof before.pages,doc:DocumentV1)=>pages.map((p,i)=>{
+        const group=doc.deck.slides[i]!.blocks.find(b=>b.blockId===t.target.blockId)
+        const parts=p.parts.filter(v=>{
+          if(v.ownerBlockId!==t.target.blockId)return true
+          if(!t.target.itemId)return false
+          return group?.type!=='card-grid'||v.itemIndex===undefined||group.items[v.itemIndex]?.itemId!==t.target.itemId
+        })
+        return {parts,panels:p.panels,background:p.background}
+      })
+      requireValid(isDeepStrictEqual(protectedParts(before.pages,base),protectedParts(rendered.pages,candidate)),
         'LAYOUT_DRIFT','未选中的元素发生变化')
     }
     requireValid(this.read().revision===baseRevision,'REVISION_CONFLICT','正式版本已有更新')

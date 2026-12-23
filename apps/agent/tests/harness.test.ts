@@ -65,3 +65,55 @@ test('真实渲染按卡片分层命中，部分多选不能升级为组',t=>{
   cards.find(e=>e.itemId==='item-1')!.selectable=false
   assert.equal(hit(point).candidates.length,0)
 })
+
+function editItem(itemId:string,text:string,requestId=itemId){
+  return {...base,requestId,target:{...target,itemId},intent:{kind:'instruction',text}}
+}
+test('同一指令按稳定 ID 隔离模型输入，逐项核对改动和非目标布局',async t=>{
+  const inputs:unknown[]=[]
+  const model:Model={locality:'local',async complete(call){
+    inputs.push(call.input)
+    const data=call.input as {writable:{title:string}}
+    return {title:'检索'+data.writable.title}
+  }}
+  const s=new ProjectSession(doc,{model})
+  t.after(()=>s.close())
+  const page=s.preview()!.map.pages[1]!
+  const group=doc.deck.slides[1]!.blocks[1]!
+  assert.ok(group.type==='card-grid')
+  for(const card of group.items){
+    const {itemId,title,body}=card
+    const d=await s.run(editItem(itemId,'给选中卡片的标题加上检索前缀'))
+    assert.ok('draftId' in d)
+    assert.deepEqual(inputs.at(-1),{instruction:'给选中卡片的标题加上检索前缀',writable:{title},
+      readOnly:{body,slideTitle:'实验结果'},allowedFields:['title']})
+    assert.deepEqual(d.ops,[{op:'setText',blockId:'results',itemId,field:'title',text:'检索'+title}])
+    const other=(p:typeof page)=>p.elements.filter(e=>e.itemId!==itemId)
+    assert.deepEqual(other(d.preview.map.pages[1]!),other(page))
+    s.cancel(itemId)
+  }
+  assert.equal(inputs.length,3)
+  assert.deepEqual(s.read(),doc)
+})
+
+test('越权、空提案、单卡升组与保留原文均不能写入',async t=>{
+  const responses:unknown[]=[{title:'新',itemIndex:0},{title:'新',body:'新'},{op:'setColumns',columns:3},{clarify:true}]
+  const s=new ProjectSession(doc,{model:{locality:'local',async complete(){return responses.shift()}}})
+  t.after(()=>s.close())
+  await assert.rejects(s.run(editItem('item-1','改成三列','group')),{code:'NEEDS_CLARIFICATION'})
+  await assert.rejects(s.run(editItem('item-1','保持原文，修改标题','deny')),{code:'OUT_OF_SCOPE'})
+  assert.equal(responses.length,4)
+  for(let i=0;i<4;i++){
+    await assert.rejects(s.run(editItem('item-1','精简标题','bad'+i)),{code:i===3?'NEEDS_CLARIFICATION':'INVALID_OUTPUT'})
+  }
+  assert.deepEqual(s.read(),doc)
+})
+
+test('非卡片文字操作回执严格符合 V1，不能泄漏索引',async t=>{
+  const s=new ProjectSession(doc,{model:offline})
+  t.after(()=>s.close())
+  const op={op:'setText',blockId:'cover',field:'subtitle',text:'组会汇报'}
+  const d=await s.run({...base,requestId:'subtitle',target:{slideId:'s1',blockId:'cover'},intent:{kind:'operations',ops:[op]}})
+  assert.ok('draftId' in d)
+  assert.deepEqual(d.ops,[op])
+})
