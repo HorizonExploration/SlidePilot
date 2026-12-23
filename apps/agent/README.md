@@ -2,7 +2,7 @@
 
 新项目通过 [ProjectSession](src/project.ts) 提交正式文稿，详见 [V1 联调说明](../../packages/slide-ir/README.md)。保留原有 SlideAgent 和聊天会话接口。局部卡片修改先显示差异，用 `/confirm` 保存或 `/cancel` 放弃。含多个组件时，确实要重写整页可输入“第 2 页重做整页，改成表格”。导出目录新增 `document.json`、`layout.v1.json` 及按需生成的 `blobs/`。使用 `npm.cmd run generate -- --input 输出目录/document.json` 可离线重新导出。
 
-独立的 TypeScript 包，面向 Node.js 24。大纲规划、逐页生成和自然语言编辑使用 OpenAI 兼容的 Chat Completions API，无需部署本地模型。Agent 可以输出待确认的文稿草稿，也可以独立生成原生可编辑的 PPTX、PDF、Typst 源码和逐页预览。
+npm 工作区中的 TypeScript 包，面向 Node.js 24。大纲规划、逐页生成和自然语言编辑使用 OpenAI 兼容的 Chat Completions API，无需部署本地模型。Agent 可以输出待确认的文稿草稿，也可以独立生成原生可编辑的 PPTX、PDF、Typst 源码和逐页预览。
 
 ## 直接和 Agent 对话
 
@@ -84,11 +84,11 @@ npm.cmd run demo:meeting
 
 ## 快速运行
 
-在仓库根目录执行以下 PowerShell 命令。首次安装使用 npm 锁文件，已有依赖时可以跳过安装。
+在仓库根目录执行以下 PowerShell 命令。两个工作区共享根目录锁文件，已有依赖时可以跳过安装。
 
 ```powershell
-Set-Location apps/agent
 npm.cmd ci --ignore-scripts
+Set-Location apps/agent
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
@@ -182,7 +182,7 @@ CLI 从文件或标准输入读取一个 `{project, request}` JSON 对象，标�
 }
 ```
 
-## 在进程内调用
+## 在进程内调用 SlideAgent（兼容入口）
 
 宿主已加载上述环境变量时可直接调用 `new SlideAgent()`。也可以像下方一样显式注入配置。三项配置必须来自可信宿主，不能由用户的文稿或请求指定 API 地址。
 
@@ -225,12 +225,17 @@ console.log(draft.deck.slides, draft.changes)
 
 | 文件 | 职责 |
 | --- | --- |
-| [index.ts](src/index.ts) | 任务编排、状态事件、取消、确认、有限重试 |
+| [index.ts](src/index.ts) | 导出 ProjectSession、SlideAgent 与文稿资源包 API |
+| [project.ts](src/project.ts) | SQLite 版本、任务、草稿、确认与恢复 |
+| [candidate.ts](src/candidate.ts) | 生成候选文稿，按稳定 ID 回写局部差异 |
+| [intent.ts](src/intent.ts) | 理解创作需求、追问与后续动作路由 |
+| [render-map.ts](src/render-map.ts) | 生成 V1 锚点、元素归属和预览摘要 |
+| [agent.ts](src/agent.ts) | 任务编排、状态事件、取消、确认、有限重试 |
 | [generation.ts](src/generation.ts) | 大纲规划和按来源逐页生成 |
 | [editor.ts](src/editor.ts) | 单选区编辑、动态限制可选操作、变更对比 |
 | [reviewer.ts](src/reviewer.ts) | 内容、引用、结构及可选的渲染结果检查 |
 | [memory.ts](src/memory.ts) | 会话内项目、偏好、版本快照与恢复 |
-| [protocol.ts](src/protocol.ts) | 输入、组件、操作与错误类型 |
+| [protocol.ts](src/protocol.ts) | 转出 [共享协议](../../packages/slide-ir/src/index.ts) |
 | [model.ts](src/model.ts) | 可替换模型接口、结构化输出、超时与取消 |
 
 默认 `checks: "structural"` 表示仅完成结构和来源检查。通过 `new SlideAgent({renderer})` 注入异步函数，接收文稿副本和取消信号，返回 [RenderResult](src/reviewer.ts)。成功结果应包含回读的组件树、预览 ID、页面尺寸与同级内容框坐标，单位为 pt。排除背景和父容器。编辑时先渲染原稿再渲染草稿，检查组件内容、页序、越界、重叠和非目标位移。通过后标记 `checks: "rendered"`。编译失败时返回诊断摘要和可选的 slideId，避免在诊断中包含无关敏感数据。

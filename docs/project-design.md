@@ -1,11 +1,20 @@
-# SlideAgent（暂定名）项目设计文档
+# SlidePilot 项目设计文档
 
 > **参赛赛道**：第二十届全国大学生软件创新大赛——「AI 赋能学习生产力」（面向移动终端的场景创新）  
 > **参考架构**：[cynicalight/NeoRead](https://github.com/cynicalight/NeoRead)（Local-First 多端架构与 Source-Grounded 交互范式）  
-> **核心排版引擎**：Typst（+ Touying + MiTeX）  
+> **核心排版引擎**：Typst（Touying 与 MiTeX 属于后续方案）
 > **赛题依据**：[authority-doc-learningCreativity.pdf](../authorityDoc/authority-doc-learningCreativity.pdf)
 
 ---
+
+## 当前实现与规划的边界
+
+本文保留产品目标、候选技术和演示脚本。实际运行路径见 [Agent 架构](agent-design.md)，字段与样例见 [V1 协议](../packages/slide-ir/README.md)。
+
+- 正式状态为 DocumentV1。客户端选择 blockId 并提交任务，Typst 源码由引擎生成。用户手改 Typst 后回写 JSON 尚未支持。
+- 共享坐标为左上角原点的 pt。排版器按实际组件归属记录源码区间，一个语义字段可能对应多行源码。
+- 正式提交由 ProjectSession 在单项目 SQLite 事务中完成，过期版本被拒绝。网络服务、桌面和平板界面仍在规划中。
+- 下文的性能数字、模板解析、VLM 自动修复和多端流程均属目标或调研假设。现有 TypeScript 引擎执行整稿排版，预览逐页编译。
 
 ## 1. 项目背景与赛题契合度
 
@@ -127,7 +136,7 @@ flowchart LR
 
 ## 5. 系统架构设计（参照 `cynicalight/NeoRead`）
 
-项目采用与 `cynicalight/NeoRead` 一致的 **Local-First + `pnpm` Monorepo** 工程架构：核心数据、素材库、模板资产与编译流水线优先运行在用户本地设备，移动端通过局域网或轻量中继与桌面端保持状态同步，兼顾隐私安全、离线可用与多设备协同。
+工程采用 npm workspaces 和 TypeScript。当前只有 `apps/agent`、`packages/slide-ir`。下列目录图描述后续拆分方向，当前排版、项目管理和导出仍位于 Agent 包内。
 
 ### 5.1 Monorepo 目录结构规划
 
@@ -184,7 +193,7 @@ flowchart TB
 
 | 层级 | 推荐技术栈 | 说明 |
 | :--- | :--- | :--- |
-| **工程管理** | `pnpm` Workspace + TypeScript | 与 NeoRead 保持一致，前后端与共享协议类型安全 |
+| **工程管理** | npm workspaces + TypeScript | 通过共享协议约束各端数据类型 |
 | **前端与跨端** | React + Vite + TailwindCSS + Capacitor / Tauri | 复用同一套 `apps/web` 与 `packages/ui`，同时产出桌面端与 Android 手机/平板端 |
 | **本地服务与存储** | FastAPI 或 Node.js + SQLite + WebSocket | 本地文件与状态持久化，支持局域网扫码直连多端同步 |
 | **排版与文档引擎** | Typst CLI（+ Touying / MiTeX） + `python-pptx` / `pptxgenjs` | 单二进制轻量嵌入，确保编译速度与原生 PPTX 构建质量 |
@@ -257,9 +266,9 @@ flowchart TB
 
 | 阶段 | 核心目标 | 关键交付物（验收标准） |
 | :--- | :--- | :--- |
-| **Phase 1：核心引擎 MVP** | 优先验证最高风险技术链路 | 1. 完成 `typst-kit` 首版 6~8 个核心组件（支持 Touying + MiTeX）；<br>2. 实现基础 `.pptx` 模板配色/字体/背景抽取；<br>3. 跑通对话修改 `.typ` → 50ms 内刷新预览；<br>4. 导出**文字与表格均可二次编辑**的 `.pptx` 文件。 |
-| **Phase 2：Agent 闭环与双向定位** | 建立产品核心差异化 | 1. 实现画布框选 → `layout-map.json` 反查源码行号（Visual-to-Source）；<br>2. 落地编译报错自修复 + VLM 视觉溢出检测闭环；<br>3. 上线桌面端三栏工作台、源码 Diff 视图与多版本快照回退。 |
-| **Phase 3：移动终端与多端协同** | 深度契合「面向移动终端」赛题 | 1. 上线 `apps/mobile`（Android 手机/平板）：支持拍板书入库、手写笔圈选 + 语音改排版；<br>2. 完善局域网扫码配对与多端状态实时同步；<br>3. 补齐移动端演讲提词器与遥控翻页模式。 |
+| **第一阶段 · 已实现** | 本地引擎与统一协议 | 共享文稿、布局映射和任务协议，完成选区模拟、差异确认、版本恢复及原生导出 |
+| **第二阶段 · 待开发** | 本地服务与工作台 | 项目列表、鉴权、预览资源访问、任务进度、画布选择和差异确认 |
+| **后续阶段 · 规划** | 多设备与素材处理 | 配对、弱网恢复、移动采集、语音、模板抽取、提词遥控及真机验证 |
 
 ### 7.2 关键技术风险与缓解策略
 

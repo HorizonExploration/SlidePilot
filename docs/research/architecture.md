@@ -1,5 +1,7 @@
 # SlidePilot 架构说明（v1 · 评审版）
 
+> **调研归档**　文中的 DSL、逐行映射与检测数据属于研究原型。当前 TypeScript 引擎以 DocumentV1 为准，支持一个组件对应多段源码。 最新实现见 [运行架构](../agent-design.md) 和 [协议说明](../../packages/slide-ir/README.md)。
+
 > 来源：`docs/research/reference-code/`（可运行的参考实现，`core.py` / `pdftext.py` / `bench.py` 平铺同目录），本文的每条结论都在本机跑过。
 > 口径约定：**「实测」= 本机跑通并留有产物；「设计」= 方案层结论，尚未实现或未性能测试。**
 
