@@ -4,11 +4,12 @@ import { AgentError, generateSchema, parse, requestSchema, requireValid,
   type Generate, type Request, type Project, type Deck, type Outline, type Operation, type Change, type Snapshot } from './protocol.ts'
 import { createAsk, modelFromEnv, type Model } from './model.ts'
 import { ProjectMemory } from './memory.ts'
-import { plan, generatePage } from './generation.ts'
+import { plan, generatePage, type DesignContext } from './generation.ts'
 import { edit, selectBlock } from './editor.ts'
 import { inspectRender, PageIssue, type Renderer } from './reviewer.ts'
 
 export * from './protocol.ts'
+export { MemoryManager, type Embed, type Query } from './memory.ts'
 export { httpModel, modelFromEnv, visualReviewer, type Model, type ModelCall, type ModelOptions } from './model.ts'
 export type { Renderer, RenderResult, Box } from './reviewer.ts'
 
@@ -26,10 +27,11 @@ type Entry = {
   request: Request, controller: AbortController, events: Progress[], draft?: Draft,
   committed?: Snapshot, pending: Promise<Draft>, start: number
 }
-type Options = { model?: Model, renderer?: Renderer, onEvent?: (event: Progress) => void }
+type Options = { design?:DesignContext, model?: Model, renderer?: Renderer, onEvent?: (event: Progress) => void }
 const key = (projectId: string, requestId: string) => JSON.stringify([projectId, requestId])
 
 export class SlideAgent {
+  #design?:DesignContext
   #model: Model
   #renderer?: Renderer
   #listener?: Options['onEvent']
@@ -37,6 +39,7 @@ export class SlideAgent {
   #runs = new Map<string, Entry>()
 
   constructor(options: Options = {}) {
+    this.#design = options.design
     this.#model = options.model ?? modelFromEnv()
     this.#renderer = options.renderer
     this.#listener = options.onEvent
@@ -54,7 +57,7 @@ export class SlideAgent {
     const { settings } = this.#memory.read(request.projectId, request.baseRevision)
     const ask = createAsk(this.#model, settings.localOnly, signal)
     signal.throwIfAborted()
-    const result = await plan(request, settings, ask)
+    const result = await plan(request, settings, ask, undefined, undefined, this.#design)
     signal.throwIfAborted()
     this.#memory.read(request.projectId, request.baseRevision)
     return result
@@ -113,8 +116,19 @@ export class SlideAgent {
     const draft = entry.draft
     requireValid(draft && draft.draftId === draftId, 'INVALID_DRAFT', '请确认当前任务的有效草稿')
     if (!entry.committed) {
+      const req=entry.request
+      const before=this.#design && req.mode==='edit'?
+        this.#memory.read(projectId,draft.baseRevision).deck.slides.find(s=>s.slideId===req.slideId):undefined
       entry.committed = this.#memory.commit(projectId, draft.baseRevision, draft.deck)
-      this.#emit(entry, 'completed')
+      let code:string|undefined
+      if(before && this.#design){
+        const after=draft.deck.slides.find(s=>s.slideId===before.slideId)
+        if(after){
+          try { this.#design.memory.edit(this.#design.theme,before,after) }
+          catch { code='MEMORY_WRITE_FAILED' }
+        }
+      }
+      this.#emit(entry, 'completed',code?{code}:{})
     }
     return structuredClone(entry.committed)
   }
@@ -185,7 +199,7 @@ export class SlideAgent {
       let feedback: string | undefined
       while (!outline) {
         emit('planning')
-        try { outline = await plan(req, settings, ask, feedback) }
+        try { outline = await plan(req, settings, ask, feedback, undefined, this.#design) }
         catch (err) {
           if (req.outline) throw err
           feedback = retry(err)
@@ -197,7 +211,7 @@ export class SlideAgent {
         for (;;) {
           emit('generating', index + 1)
           try {
-            deck.slides[index] = await generatePage(req, pages[index]!, index, settings, ask, reason)
+            deck.slides[index] = await generatePage(req, pages[index]!, index, settings, ask, reason, undefined, this.#design)
             return
           } catch (err) { reason = retry(err, index + 1) }
         }

@@ -9,6 +9,7 @@ const lines=createInterface({input:process.stdin,output:process.stdout,crlfDelay
 const prompt=()=>{ if(process.stdin.isTTY) lines.prompt() }
 print('SlidePilot · 输入 /help 查看命令，/resume 恢复上次会话。')
 print('没有素材时会自动提取关键词检索公开论文。/web off 关闭检索。模型 API 将收到需求和相关素材。')
+print('偏好与反馈保存在 output/memory.sqlite，相关设计建议会随生成请求发给模型。输入 /memory 查看。')
 print('会话含素材和文稿，自动保存在 output/chat。按 Ctrl+C 可退出。')
 print(help.split('\n')[0]!)
 prompt()

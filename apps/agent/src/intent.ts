@@ -1,3 +1,4 @@
+import { guidance, type MemoryManager } from './memory/manager.ts'
 import { z } from 'zod'
 import { themes, type Theme } from './design.ts'
 import { modelSources, planningPages, planningPrompt, validateOutline } from './generation.ts'
@@ -20,6 +21,7 @@ const switchTheme=z.strictObject({action:z.literal('theme'),theme:themeSchema})
 const confirm=z.strictObject({action:z.literal('confirm')})
 
 type Brief={
+  designMemory?:ReturnType<MemoryManager["planning"]>,
   instruction:string, sources:Source[], lockedTheme?:Theme, currentTheme?:Theme,
   previous?:Outline, change?:string, fixedCount?:number, defaultCount?:number
 }
@@ -43,7 +45,7 @@ export async function planPresentation(ask:Ask,brief:Brief,feedback?:string){
     '内容与章节顺序应符合所选主题。仅在缺少关键信息、需求矛盾或页数超出 1 至 '+maxGeneratedPages+' 时返回 clarify 和一个简短问题。'+
     '仅要求设置风格且不要求制作文稿时返回 theme。'+
     (previous?'依据 previous 与 change 修改。保持未涉及的页、原顺序和当前主题，除非用户要求改变。纯确认生成才返回 confirm，修改后仍须用户确认。':'')+
-    planningPrompt,
+    planningPrompt+guidance,
     {...brief,defaultCount:brief.defaultCount??10,sources:modelSources(sources),feedback},
     z.discriminatedUnion('action',previous?[schema,clarify,switchTheme,confirm]:[schema,clarify,switchTheme]))
   if(answer.action==='plan'){
@@ -59,6 +61,7 @@ const edit=z.strictObject({
   rewrite:z.boolean(),exportAfter:z.boolean()
 })
 const actions=z.discriminatedUnion('action',[
+  z.strictObject({action:z.literal('feedback'),page,kind:z.enum(['learn','favorite','dislike']),scope:z.string().max(60).optional()}),
   edit,switchTheme.extend({exportAfter:z.boolean()}),clarify,confirm,
   z.strictObject({action:z.literal('show'),page}),
   z.strictObject({action:z.literal('outline')}),
@@ -69,6 +72,7 @@ export function routeFollowup(ask:Ask,line:string,slides:Slide[],theme?:Theme,fo
   return ask('intent',guide+
     '仅根据最新用户指令选择操作。pages 是已有页的编号、标题和版式，focus 为最近选中页。按上下文解析指代与相对位置。'+
     '只换整套风格用 theme，只导出用 export，查看用 show 或 outline，中断后明确要求继续生成才用 confirm。'+
+    '明确收藏、要求记住某页设计或不喜欢某页设计时用 feedback，分别为 favorite、learn、dislike。scope 仅填用户明确给出的适用场景短语。要求修改页面优先用 edit。'+
     '单页修改用 edit。仅在明确要求改标题时填 title，纯改标题用 rewrite=false，其他修改用 true。'+
     '仅在需要换版式时填 layout。仅在同时要求整套换风格时填 theme。exportAfter 仅在用户明确要求随后导出时为 true。'+
     '目标不明、多页修改或超出支持范围用 clarify 提问，不猜测页码。可选字段无值时省略。',

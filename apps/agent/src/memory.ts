@@ -35,3 +35,6 @@ export class ProjectMemory {
     return this.commit(id, revision, target.deck)
   }
 }
+
+export { MemoryManager } from './memory/manager.ts'
+export type { Embed, Query } from './memory/catalog.ts'

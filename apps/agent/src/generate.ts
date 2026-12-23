@@ -1,7 +1,8 @@
+import { embeddingFromEnv } from './memory/catalog.ts'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { parseArgs } from 'node:util'
-import { visualReviewer, modelFromEnv, SlideAgent, AgentError, requireValid, type Deck, type Outline } from './index.ts'
+import { MemoryManager, visualReviewer, modelFromEnv, SlideAgent, AgentError, requireValid, type Deck, type Outline } from './index.ts'
 import { chooseTheme,themes } from './layout.ts'
 import { typstRenderer } from './typst.ts'
 import { createAsk } from './model.ts'
@@ -35,6 +36,7 @@ async function main(){
   }
   const instruction=args.instruction??data?.request?.instruction??(args.demo?demoTask:'将资料整理为中文演示文稿，保留关键证据和结论。')
   let theme=chooseTheme(args.theme,data?instruction:'')
+  const memory=new MemoryManager(args.output,embeddingFromEnv())
   let planned
   if(!data && !args.block){
     const fixedCount=args.pages!==undefined?Number(args.pages):args.demo?3:undefined
@@ -42,7 +44,7 @@ async function main(){
       'PAGE_COUNT','请指定 1 至 '+maxGeneratedPages+' 页')
     const sources=parse(generateSchema.shape.sources,raw.match(/[\s\S]{1,6000}/gu)?.map((text,i)=>({sourceId:'notes-'+(i+1),text})))
     const ask=createAsk(modelFromEnv(),false,new AbortController().signal)
-    const brief={instruction:parse(generateSchema.shape.instruction,instruction),sources,fixedCount,defaultCount:6,
+    const brief={designMemory:memory.planning(args.theme && args.theme!=='auto'?theme:undefined,instruction),instruction:parse(generateSchema.shape.instruction,instruction),sources,fixedCount,defaultCount:6,
       lockedTheme:args.theme && args.theme!=='auto'?theme:undefined}
     const result=await planPresentation(ask,brief).catch(e=>{
       if(!(e instanceof AgentError && e.repairable)) throw e
@@ -56,7 +58,7 @@ async function main(){
   }
   const vision = args['visual-review']
   requireValid(!vision || !data?.project?.settings?.localOnly,'LOCAL_ONLY','项目禁用云端审查')
-  const agent=new SlideAgent({renderer:typstRenderer(theme),onEvent:e=>console.error(e.state,e.page??'',e.code??'')})
+  const agent=new SlideAgent({design:{theme,memory},renderer:typstRenderer(theme),onEvent:e=>console.error(e.state,e.page??'',e.code??'')})
   let deck:Deck, outline:Outline|undefined
   if(args.block){
     requireValid(data?.slides && args.instruction,'INPUT','局部编辑需要 slides.json、--block 和 --instruction')
