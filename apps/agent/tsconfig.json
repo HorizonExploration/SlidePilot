@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "examples", "../../packages/slide-ir/schemas.ts"]
+  "include": ["src", "tests", "examples", "evals", "../../packages/slide-ir/schemas.ts"]
 }

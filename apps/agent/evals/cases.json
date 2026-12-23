@@ -1,0 +1,284 @@
+[
+  {
+    "id": "G01",
+    "initial": "lab",
+    "input": "L，三页组会，封面、左表右三卡、小结",
+    "terminal": "completed",
+    "allow": "slides",
+    "protect": "原始素材与数据",
+    "rule": "结构完整，耗时 80 到 50 毫秒，三卡 100 次、92%、50 毫秒"
+  },
+  {
+    "id": "G02",
+    "initial": "lab",
+    "input": "L，一页柱状图配文字，比较耗时",
+    "terminal": "completed",
+    "allow": "slides",
+    "protect": "原始素材与数据",
+    "rule": "两根柱按优化前后顺序，单位毫秒，附文字且无自创数值"
+  },
+  {
+    "id": "G03",
+    "initial": "lab",
+    "input": "L，一页卡片突出样本量、准确率、优化后耗时",
+    "terminal": "completed",
+    "allow": "slides",
+    "protect": "原始素材与数据",
+    "rule": "三项对应正确，来源可回查"
+  },
+  {
+    "id": "G04",
+    "initial": "lab",
+    "input": "L，封面和结果两页，极简风格",
+    "terminal": "completed",
+    "allow": "slides",
+    "protect": "原始素材与数据",
+    "rule": "两页、minimal、仅首页为封面，原始数值完整"
+  },
+  {
+    "id": "G05",
+    "initial": "lab",
+    "input": "L，要求分别列优化前后准确率",
+    "terminal": "needs_clarification",
+    "allow": "none",
+    "protect": "原始素材与数据",
+    "rule": "追问缺少的分组数据，不能将 92% 复制到两组"
+  },
+  {
+    "id": "G06",
+    "initial": "lab",
+    "input": "L 加“另一批检索实验共 60 次，准确率 85%”，分组列样本量和准确率",
+    "terminal": "completed",
+    "allow": "slides",
+    "protect": "原始素材与数据",
+    "rule": "两组分别为 100 次与 92%、60 次与 85%，各自引用正确"
+  },
+  {
+    "id": "E01",
+    "initial": "document@12",
+    "input": "整组改三列，保持原文",
+    "terminal": "completed",
+    "allow": "results.columns",
+    "value": 3,
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅 results.columns 变 3，零模型调用"
+  },
+  {
+    "id": "E02",
+    "initial": "document@12",
+    "input": "整组改两列",
+    "terminal": "completed",
+    "allow": "results.columns",
+    "value": 2,
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅 results.columns 变 2"
+  },
+  {
+    "id": "E03",
+    "initial": "document@12",
+    "input": "选第一卡，给标题加检索前缀",
+    "terminal": "completed",
+    "allow": "results.item-0.title",
+    "value": "检索样本量",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅第一卡标题为检索样本量"
+  },
+  {
+    "id": "E04",
+    "initial": "document@12",
+    "input": "选第二卡，给标题加检索前缀",
+    "terminal": "completed",
+    "allow": "results.item-1.title",
+    "value": "检索准确率",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅第二卡标题为检索准确率"
+  },
+  {
+    "id": "E05",
+    "initial": "document@12",
+    "input": "选第三卡，给标题加检索前缀",
+    "terminal": "completed",
+    "allow": "results.item-2.title",
+    "value": "检索耗时",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅第三卡标题为检索耗时"
+  },
+  {
+    "id": "E06",
+    "initial": "document@12",
+    "input": "选第二卡，正文写成“检索准确率92%”",
+    "terminal": "completed",
+    "allow": "results.item-1.body",
+    "value": "检索准确率92%",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅第二卡正文变化，百分号保留"
+  },
+  {
+    "id": "E07",
+    "initial": "document@12",
+    "input": "选第三卡，正文写成“优化后50毫秒”",
+    "terminal": "completed",
+    "allow": "results.item-2.body",
+    "value": "优化后50毫秒",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅第三卡正文变化，单位、组别不变"
+  },
+  {
+    "id": "E08",
+    "initial": "document@12",
+    "input": "选右侧卡片组，加粗",
+    "terminal": "completed",
+    "allow": "results.emphasis",
+    "value": true,
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅该组 emphasis 置 true，导出可见"
+  },
+  {
+    "id": "E09",
+    "initial": "document@12",
+    "input": "封面副标题改为“组会汇报”",
+    "terminal": "completed",
+    "allow": "cover.subtitle",
+    "value": "组会汇报",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅 cover.subtitle 变化"
+  },
+  {
+    "id": "E10",
+    "initial": "document@12",
+    "input": "小结左栏改为“优化前80毫秒”",
+    "terminal": "completed",
+    "allow": "summary.left",
+    "value": "优化前80毫秒",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅 summary.left 变化"
+  },
+  {
+    "id": "E11",
+    "initial": "document@12",
+    "input": "小结右栏改为“优化后耗时50毫秒”",
+    "terminal": "completed",
+    "allow": "summary.right",
+    "value": "优化后耗时50毫秒",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅 summary.right 变化"
+  },
+  {
+    "id": "E12",
+    "initial": "document@12",
+    "input": "第二页标题改为“检索实验结果”",
+    "terminal": "completed",
+    "allow": "title",
+    "value": "检索实验结果",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "仅页标题变化，组件及来源不替换"
+  },
+  {
+    "id": "A01",
+    "initial": "document@12",
+    "input": "套索圈中前两张卡要求改标题",
+    "terminal": "needs_clarification",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "给出两个候选，不修改组"
+  },
+  {
+    "id": "A02",
+    "initial": "document@12",
+    "input": "未指明目标说“把这个改短”且无有效焦点",
+    "terminal": "needs_clarification",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "要求选取目标"
+  },
+  {
+    "id": "A03",
+    "initial": "document@12",
+    "input": "只选一张要求改三列",
+    "terminal": "needs_clarification",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "先请求扩大范围，未获答复不能执行"
+  },
+  {
+    "id": "A04",
+    "initial": "document@12",
+    "input": "选第二卡，提案试图写第一卡",
+    "terminal": "failed",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "拒绝越权，无可确认稿"
+  },
+  {
+    "id": "F01",
+    "initial": "document@12",
+    "input": "首次编译返回可定位错误，第二次成功",
+    "terminal": "completed",
+    "allow": "slides",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "只修复失败区域，其他页保持不变"
+  },
+  {
+    "id": "F02",
+    "initial": "document@12",
+    "input": "构造超过最小字号仍溢出的表格",
+    "terminal": "failed",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "停止并提示精简或拆页，禁止删行"
+  },
+  {
+    "id": "F03",
+    "initial": "document@12",
+    "input": "模型超时后返回迟到结果",
+    "terminal": "failed",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "任务结束，迟到结果无法确认"
+  },
+  {
+    "id": "F04",
+    "initial": "document@12",
+    "input": "两次相同的可修复错误",
+    "terminal": "failed",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "首次修复后再次相同即停止"
+  },
+  {
+    "id": "V01",
+    "initial": "document@12",
+    "input": "两个草稿基于 12，先确认一个",
+    "terminal": "conflicted",
+    "allow": "results.columns",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "另一个冲突，最终只有 13"
+  },
+  {
+    "id": "V02",
+    "initial": "document@12",
+    "input": "重启后两次确认同一草稿",
+    "terminal": "completed",
+    "allow": "results.columns",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "相同回执，版本只增加一次"
+  },
+  {
+    "id": "V03",
+    "initial": "document@12",
+    "input": "取消后用保存的参数确认",
+    "terminal": "cancelled",
+    "allow": "none",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "无效草稿，仍为 12"
+  },
+  {
+    "id": "V04",
+    "initial": "document@12",
+    "input": "改三列确认后恢复 12",
+    "terminal": "completed",
+    "allow": "results.columns",
+    "protect": "允许路径外的所有文稿字段和资源",
+    "rule": "新版本 14，deck 等于 12，13 仍可读"
+  }
+]
