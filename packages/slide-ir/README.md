@@ -23,9 +23,22 @@
 
 页面引用来自素材库，块引用必须是页引用的子集。required 要求每页附来源，optional 可显式允许无来源页面。数字校验检查标记，单位和实验语义仍需复核。localOnly 禁止调用远程模型及导出视觉回调。聊天的 /web off 只关闭检索。
 
+### 正式项目的实验数据核验
+
+[审查报告](schemas/review.v1.schema.json) 独立于 V1 草稿。读取 `session.status(requestId).review`。旧 `checks.semantic` 仅表示历史规则通过。新报告对本次变更输出以下状态。
+
+| status | 含义 |
+| --- | --- |
+| verified | 识别的实验数据与来源匹配。bindings 给出来源摘要、UTF-16 左闭右开区间、指标、组别、数值、单位及使用位置 |
+| not_applicable | 没有新增核对结果，例如只改列数。不能据此认定历史内容准确 |
+| conflict | FACT_CONFLICT。检测到数据冲突，无法确认 |
+| needs_review | FACT_REVIEW_REQUIRED。需补充材料或修订指令，V1 无人工豁免接口 |
+
+规则聚焦中文实验笔记中的次数、百分数及耗时。指标、组别和部分因果措辞按词表识别，不能证明任意自然语言结论。报告和版本绑定保存在项目 SQLite 中，单独导出的 document.json 不含这些记录。升级前未完成且缺少报告的草稿需重新发起任务，已提交快照可照常读取。
+
 ## 布局和选区
 
-[layout.ts](src/layout.ts) 使用左上角为原点的浮点 pt。pagePoint 将触点从实际显示框转换为页面坐标，传入已消除外边距的显示框。旋转或复杂视图先由客户端反变换。select 支持点、矩形和简单闭合多边形。bbox 是占位框，hitRegions 来自实际内容元素。当前渲染器提供同一锚点下互不重叠的内容区域。覆盖率至少 30% 才列为候选，唯一候选达到 60% 才返回 selectedBlockId。点击卡片可以取得 itemId，整组改列数只传 blockId。页标题、页脚等无主元素不参与选择。
+[layout.ts](src/layout.ts) 使用左上角为原点的浮点 pt。pagePoint 将触点从实际显示框转换为页面坐标，传入已消除外边距的显示框。旋转或复杂视图先由客户端反变换。select 支持点、矩形和最多 2048 点的简单闭合多边形。bbox 是占位框，hitRegions 来自实际内容元素。覆盖率至少 30% 才列为候选，唯一候选达到 60% 才返回 selectedBlockId。点、框和套索都能命中 itemId。选中多张但未覆盖全部卡片时须消歧，整组改列数只传 blockId。页标题、页脚等无主元素不参与选择。
 
 预览图在 preview().png 中按页顺序以 Base64 返回，导出时位于 previews/slide-NN.png。sourceSpans 指向本次渲染的 slides.typ，行号从 1 开始且包含末行。一个字段变化可以对应多行源码。renderId 标识具体预览，与 revision 和 draftId 分开。预览目前整稿排版、逐页出图，系统字体变化可能导致换行变化。
 

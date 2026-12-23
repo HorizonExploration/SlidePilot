@@ -5,6 +5,8 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {ProjectSession,documentSchema,type Model} from '../src/index.ts'
+import {assessFacts} from '../src/evidence.ts'
+import {taskSchema} from '../src/protocol.ts'
 
 const doc=documentSchema.parse(JSON.parse(readFileSync(new URL('../../../packages/slide-ir/fixtures/document.json',import.meta.url),'utf8')))
 const base={schema:'slidepilot.task/1',projectId:'demo',baseRevision:12,origin:{client:'cli'}}
@@ -14,6 +16,37 @@ function change(requestId:string,text:string,itemId='item-2',field='body'){
     intent:{kind:'operations',ops:[{op:'setText',itemId,blockId:'results',field,text}]}}
 }
 const model:Model={locality:'local',async complete(){throw Error('unexpected inference')}}
+
+for(const [text,status] of [['50毫秒（优化前）','conflict'],['92% 召回率','conflict'],
+  ['缓存使准确率提高到92%','needs_review'],['准确率为92%','verified']] as const){
+  test('独立核对前后文 '+text,()=>{
+    const next=structuredClone(doc)
+    const cards=next.deck.slides[1]!.blocks[1]!
+    assert.ok(cards.type==='card-grid')
+    const item=cards.items[text.includes('50')?2:1]!
+    item.body=text
+    assert.equal(assessFacts(doc,next,taskSchema.parse(change('claim',text,item.itemId)),'d').status,status)
+  })
+}
+test('操作说明中的使用和年份不应当作因果或实验数值',()=>{
+  const next=structuredClone(doc)
+  next.deck.sources[0]!.text+='2026 年使用检索工具。'
+  next.deck.slides[0]!.title='2026 年使用检索工具'
+  const task=taskSchema.parse({...base,mode:'generate',requestId:'description',pageCount:1,instruction:'写说明'})
+  assert.equal(assessFacts(doc,next,task,'d').status,'not_applicable')
+})
+test('表头与单元格不得冲突，列标题可以明确单位',()=>{
+  const next=structuredClone(doc)
+  const table=next.deck.slides[1]!.blocks[0]!
+  assert.ok(table.type==='table')
+  const task=taskSchema.parse({...base,mode:'rewriteSlide',slideId:'s2',requestId:'rewrite',instruction:'重写',layout:'table'})
+  table.blockId='replacement'
+  table.rows=[['优化后50毫秒','优化前80毫秒']]
+  assert.equal(assessFacts(doc,next,task,'d').status,'conflict')
+  table.headers=['优化前（毫秒）','优化后（毫秒）']
+  table.rows=[['80','50']]
+  assert.equal(assessFacts(doc,next,task,'d').status,'verified')
+})
 
 test('单位、组别、指标冲突和无来源推论在正式预览前被拦截',async t=>{
   const s=new ProjectSession(doc,{model})
@@ -83,6 +116,10 @@ test('证据引用按 UTF-16 原文区间持久化，恢复旧版时绑定随版
   s.confirm({requestId:'back',baseRevision:14,draftId:back.draftId,renderId:back.renderId})
   assert.deepEqual(s.evidence(15),s.evidence(12))
   assert.deepEqual(s.read().deck,initial.deck)
+  const db=new DatabaseSync(database)
+  db.exec("UPDATE versions SET doc=json_set(doc,'$.deck.sources[0].text','修订：'||json_extract(doc,'$.deck.sources[0].text')) WHERE rev=13")
+  db.close()
+  assert.throws(()=>s.evidence(13),{code:'STALE_REVIEW'})
 })
 
 test('重启后候选来源被替换，原确认回执失效',async t=>{

@@ -133,10 +133,15 @@ export function select(map:LayoutMap,slideId:string,shape:Point|Rect|Point[]){
       continue
     }
     const items=new Map<string,Rect[]>()
+    const titles=new Map<string,Rect[]>()
     for(const e of p.elements){
       if(e.ownerBlockId!==blockId||!e.selectable||!e.itemId||e.role==='decoration')continue
       if(!items.has(e.itemId))items.set(e.itemId,[])
       items.get(e.itemId)!.push(e.bbox)
+      if(e.role==='title'){
+        if(!titles.has(e.itemId))titles.set(e.itemId,[])
+        titles.get(e.itemId)!.push(e.bbox)
+      }
     }
     // A title alone may select its card, but never the entire group.
     const cards=Array.from(items,([itemId,boxes])=>({itemId,boxes,ratio:score(boxes)}))
@@ -146,7 +151,9 @@ export function select(map:LayoutMap,slideId:string,shape:Point|Rect|Point[]){
       if(cards.length>1)continue
     }
     for(const {itemId,boxes,ratio} of cards){
-      const hit=Math.max(ratio,...boxes.map(b=>score([b])))
+      const labels=titles.get(itemId)
+      // Legacy render maps have no field roles. A fully enclosed element still identifies its card.
+      const hit=Math.max(ratio,labels?score(labels):Number(boxes.some(b=>score([b])>=.999)))
       if(hit>=.3)candidates.push({blockId,itemId,coverage:hit})
     }
   }

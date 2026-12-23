@@ -27,9 +27,15 @@
 
 1. 前端将触点从可见页面区域转换为 pt。用 [select](../packages/slide-ir/src/layout.ts) 定位唯一组件，歧义时让用户点选。
 2. 服务端调用方验证用户身份。ProjectSession 核对项目、正式修订号、选区渲染 ID 和操作权限。省略 authorize 时按可信本地调用处理。
-3. [候选稿模块](../apps/agent/src/candidate.ts) 将稳定 itemId 转换为当前版本的索引。明确列数指令可直接执行，其他受限操作交给模型提出，再按字段白名单校验。
+3. [候选稿模块](../apps/agent/src/candidate.ts) 将稳定 itemId 转换为当前版本的索引。选中单张卡片后，[范围绑定](../apps/agent/src/scope.ts) 只交给模型一个可写字段、同卡另一字段和页标题。宿主补全地址。要改整组列数时重新选择组，明确列数指令可直接执行。
 4. 只回写获准的差异。对照原稿检查非目标内容、外框、实际绘制元素和背景。重写整页使用独立的 rewriteSlide 任务并为替换组件重新分配 ID。
 5. 用户确认后，在同一事务内写入新快照和提交结果。过期版本报 REVISION_CONFLICT，刷新后重新选择。恢复操作追加新修订，保留当前项目设置。
+
+### 实验数据核验与离线评测
+
+正式 ProjectSession 在候选排版前运行[实验数据核验](../apps/agent/src/evidence.ts)。用 `session.status(requestId).review` 查看变更内容的证据与问题，用 `session.evidence(revision)` 读取正式版本已有的绑定。旧文稿没有已认证绑定。仅换列时保留已有记录，恢复时取目标修订的记录。旧版内存 SlideAgent 和尚未接入项目的聊天分支仍使用原有数字检查。
+
+在根目录运行 `node apps/agent/evals/run.ts --offline`。当前执行 11 项编辑、3 项歧义或越权处理、4 项版本操作。E03–05 使用固定模型替身，其他编辑使用明确指令或结构化操作。A01 验证选择层返回候选。G01–06、E12、A02、F01–04 显示 NOT_RUN，分别等待组合生成、标题操作、统一意图和故障注入。该命令不测真实模型理解率或平板手势准确率。完整任务见[实施计划](superpowers/plans/2026-12-23-agent-harness.md)。
 
 ## 4. 联调协议与生命周期
 

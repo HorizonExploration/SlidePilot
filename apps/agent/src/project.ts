@@ -3,7 +3,7 @@ import {isDeepStrictEqual} from 'node:util'
 import {makeMap} from './render-map.ts'
 import {typeset} from './typst.ts'
 import {requireReviewed,reviewDocument} from './reviewer.ts'
-import {assessFacts,mergeBindings} from './evidence.ts'
+import {assessFacts,mergeBindings,validateBindings} from './evidence.ts'
 import {bindingSchema,type FactBinding,type ReviewReport} from './protocol.ts'
 import {modelFromEnv,type Model} from './model.ts'
 import {propose} from './candidate.ts'
@@ -67,8 +67,11 @@ export class ProjectSession {
   evidence(revision=this.read().revision):FactBinding[]{
     const row=this.#db.prepare('SELECT data FROM revision_evidence WHERE rev=?').get(revision)
     // A legacy snapshot has no certified facts.
-    if(!row){this.read(revision);return []}
-    return parse(bindingSchema.array(),JSON.parse(String(row.data)))
+    const doc=this.read(revision)
+    if(!row)return []
+    const bindings=parse(bindingSchema.array(),JSON.parse(String(row.data)))
+    validateBindings(doc,bindings)
+    return bindings
   }
   close(){
     requireValid(!this.#active.size,'ACTIVE','任务正在执行')

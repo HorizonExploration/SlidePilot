@@ -12,7 +12,7 @@
 
 [架构决策与协议演进](../../agent-harness-design.md) · [V1 联调要求](../../agent-design.md) · [既有测试](../../../apps/agent/tests/phase1.test.ts)
 
-2026-12-23 评审稿。基线 `d834156`。本文件描述下一轮计划，清单尚未执行。任务按依赖排序，每个任务形成一次独立可回滚的提交。路径相对仓库根目录。下文 A 指 `apps/agent/src/`，T 指 `apps/agent/tests/`，P 指 `packages/slide-ir/src/`。
+2026-12-23 评审稿。基线 `d834156`。第一批 01–04 已完成离线实现和验证，第二、三批尚未执行。附录保留旧版复现实验，需在 d834156 上运行。任务按依赖排序，每个任务形成一次独立可回滚的提交。路径相对仓库根目录。下文 A 指 `apps/agent/src/`，T 指 `apps/agent/tests/`，P 指 `packages/slide-ir/src/`。
 
 ## 第一批　先证明编辑正确
 
@@ -20,37 +20,37 @@
 
 **新增**　T/harness.test.ts、T/boundaries.test.ts、`apps/agent/evals/cases.json`、`apps/agent/evals/run.ts`。
 
-- [ ] 在仓库根目录执行附录的 PowerShell 脚本。记录三项观察，分别覆盖几何命中、请求内容与数据完整性。模型为进程内替身，数据库为内存模式。
-- [ ] 将附录的输入拆成独立测试。用当前预览生成手势，目标 ID 来自实际地图。为后续修复编写期望断言，同时保留未修改运行时的观测记录。失败用例先在开发分支验证，随对应修复启用，避免主分支出现永久跳过的测试。
-- [ ] 将第 10 节的 30 行编码成固定用例，每行含 id、初始材料或快照、输入动作、期望终态、允许变化、保护对象和评分规则。每个 trial 新建项目，固定模型响应与真实模型分开运行。
-- [ ] 按架构稿第 9 节先检查共享协议和模型适配器的依赖方向。用内存源码样例验证反向依赖会被拒绝。第 05、06 项切换入口时加入正式写入限制。执行 `node --test apps/agent/tests/boundaries.test.ts`，预期合法依赖通过、违规样例准确定位到文件和语句。
-- [ ] 执行 `node --test apps/agent/tests/harness.test.ts`，验收记录器能识别三项旧行为。执行 `node apps/agent/evals/run.ts --offline`，要求 30 个唯一 ID，未接通的任务显示未运行，不能计为通过。提交 `test: capture scoped edit and evidence regressions`。
+- [x] 在仓库根目录执行附录的 PowerShell 脚本。记录三项观察，分别覆盖几何命中、请求内容与数据完整性。模型为进程内替身，数据库为内存模式。
+- [x] 将附录的输入拆成独立测试。用当前预览生成手势，目标 ID 来自实际地图。为后续修复编写期望断言，同时保留未修改运行时的观测记录。失败用例先在开发分支验证，随对应修复启用，避免主分支出现永久跳过的测试。
+- [x] 将第 10 节的 30 行编码成固定用例，每行含 id、初始材料或快照、输入动作、期望终态、允许变化、保护对象和评分规则。每个 trial 新建项目，固定模型响应与真实模型分开运行。
+- [x] 按架构稿第 9 节先检查共享协议和模型适配器的依赖方向。用内存源码样例验证反向依赖会被拒绝。第 05、06 项切换入口时加入正式写入限制。执行 `node --test apps/agent/tests/boundaries.test.ts`，预期合法依赖通过、违规样例准确定位到文件和语句。
+- [x] 执行 `node --test apps/agent/tests/harness.test.ts`，验收记录器能识别三项旧行为。执行 `node apps/agent/evals/run.ts --offline`，要求 30 个唯一 ID，未接通的任务显示未运行，不能计为通过。提交 `test: capture scoped edit and evidence regressions`。
 
 ### 02　修正选区粒度
 
 **修改**　A/layout.ts、A/render-map.ts、P/layout.ts。**测试**　T/harness.test.ts、T/phase1.test.ts。
 
-- [ ] 对同一张卡构造点、标题矩形、全卡矩形和套索。新增只圈两卡、圈整组、跨表格和卡片、留白、装饰、过期地图、非等比视口输入。旧实现全卡套索无法返回 item-1。
-- [ ] 卡片排版时显式设置每个文字对象的子项归属。按架构稿第 5 节分别计算组和子项覆盖，先收集候选再决定层级，旧选择响应继续使用已有 itemId。
-- [ ] 运行 `node --test apps/agent/tests/harness.test.ts apps/agent/tests/phase1.test.ts`。同一卡片四种选法一致。圈两卡不选组，整组能改列数，整页仍返回两个块候选。提交 `fix: resolve card and group selections independently`。
+- [x] 对同一张卡构造点、标题矩形、全卡矩形和套索。新增只圈两卡、圈整组、跨表格和卡片、留白、装饰、过期地图、非等比视口输入。旧实现全卡套索无法返回 item-1。
+- [x] 卡片排版时显式设置每个文字对象的子项归属。按架构稿第 5 节分别计算组和子项覆盖，先收集候选再决定层级，旧选择响应继续使用已有 itemId。
+- [x] 运行 `node --test apps/agent/tests/harness.test.ts apps/agent/tests/phase1.test.ts`。同一卡片四种选法一致。圈两卡不选组，整组能改列数，整页仍返回两个块候选。提交 `fix: resolve card and group selections independently`。
 
 ### 03　贯穿模型输入和输出的目标绑定
 
 **新增**　A/scope.ts。**修改**　A/candidate.ts、A/editor.ts、A/project.ts。**测试**　T/harness.test.ts、T/agent.test.ts。
 
-- [ ] 三张卡分别发送“给选中卡片的标题加上检索前缀”。用记录型模型断言每次只见当前标题和必要只读内容。故意返回其他索引、额外正文、越权操作及空提案。
-- [ ] 在候选层进入旧 SlideAgent 前处理 itemId 请求。先检查权限和保留约束，用严格的字段提案生成值，宿主补入目标，再走现有直接操作适配与回放。禁止在旧编辑器里二次推理。对没有选中子项的整组请求保留明确列数命令。
-- [ ] 在 ProjectSession 保护集合中纳入同组非目标项。按稳定 ID 比较，不能只按 ownerBlockId 过滤。用户明确要求整组换列时，允许组内位置变化。
-- [ ] 运行 `node --test apps/agent/tests/harness.test.ts apps/agent/tests/agent.test.ts apps/agent/tests/phase1.test.ts`。三次请求仅目标标题改变，附加索引被拒，编辑失败无新版本，列数命令模型调用数为零。提交 `fix: bind item edits before inference and verify protected siblings`。
+- [x] 三张卡分别发送“给选中卡片的标题加上检索前缀”。用记录型模型断言每次只见当前标题和必要只读内容。故意返回其他索引、额外正文、越权操作及空提案。
+- [x] 在候选层进入旧 SlideAgent 前处理 itemId 请求。先检查权限和保留约束，用严格的字段提案生成值，宿主补入目标，再走现有直接操作适配与回放。禁止在旧编辑器里二次推理。对没有选中子项的整组请求保留明确列数命令。
+- [x] 在 ProjectSession 保护集合中纳入同组非目标项。按稳定 ID 比较，不能只按 ownerBlockId 过滤。用户明确要求整组换列时，允许组内位置变化。
+- [x] 运行 `node --test apps/agent/tests/harness.test.ts apps/agent/tests/agent.test.ts apps/agent/tests/phase1.test.ts`。三次请求仅目标标题改变，附加索引被拒，编辑失败无新版本，列数命令模型调用数为零。提交 `fix: bind item edits before inference and verify protected siblings`。
 
 ### 04　把数值和证据绑定
 
 **新增**　A/evidence.ts、P/review.ts、T/evidence.test.ts。**修改**　A/reviewer.ts、A/candidate.ts、A/project.ts、P/index.ts、`packages/slide-ir/schemas.ts`。
 
-- [ ] 写入正反例。50 毫秒保留通过，改 50 秒、前后组互换、把准确率更名为召回率均阻断。无来源的因果结论待复核。纯列数变化不补写历史事实认证。
-- [ ] 按原文区间建立事实记录，绑定到卡片标题与正文、表头与数据列、图例与值。先支持样例涉及的单位和组别。已知冲突在渲染前失败。生成、编辑和整页重写共用检查器。
-- [ ] 报告随任务保存。来源或草稿摘要变化须重新检查。冲突和需认可的风险项不允许通过旧确认入口。同步加入恢复和重启测试。
-- [ ] 运行 `node --test apps/agent/tests/evidence.test.ts apps/agent/tests/phase1.test.ts` 和 `npm.cmd run schemas`。旧七份 V1 schema 无非预期差异。提交 `feat: validate experiment facts and record review evidence`。
+- [x] 写入正反例。50 毫秒保留通过，改 50 秒、前后组互换、把准确率更名为召回率均阻断。无来源的因果结论待复核。纯列数变化不补写历史事实认证。
+- [x] 按原文区间建立事实记录，绑定到卡片标题与正文、表头与数据列、图例与值。先支持样例涉及的单位和组别。已知冲突在渲染前失败。生成、编辑和整页重写共用检查器。
+- [x] 报告随任务保存。来源或草稿摘要变化须重新检查。冲突和需认可的风险项不允许通过旧确认入口。同步加入恢复和重启测试。
+- [x] 运行 `node --test apps/agent/tests/evidence.test.ts apps/agent/tests/phase1.test.ts` 和 `npm.cmd run schemas`。旧七份 V1 schema 无非预期差异。提交 `feat: validate experiment facts and record review evidence`。
 
 **第一批放行条件**　同句指令对三张卡分别正确，单卡套索可定位，含糊手势无自动扩大，事实冲突无可提交稿。固定样例原稿始终是第 12 版，只有用户确认的有效修改能产生第 13 版。
 

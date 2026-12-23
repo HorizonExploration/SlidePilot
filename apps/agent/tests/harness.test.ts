@@ -45,6 +45,8 @@ test('真实渲染按卡片分层命中，部分多选不能升级为组',t=>{
   const cards=page.elements.filter(e=>e.itemId)
   const second=cards.filter(e=>e.itemId==='item-1').map(e=>e.bbox)
   const title=second[0]!
+  const body=second[1]!
+  assert.equal(hit({...body,h:body.h*.63}).selectedBlockId,undefined)
   const view={x:30,y:15,w:480,h:180}
   const point=pagePoint({x:view.x+(title.x+1)/2,y:view.y+(title.y+1)/3},view)
   for(const shape of [point,title,bounds(second),polygon(bounds(second))]){
@@ -102,6 +104,7 @@ test('越权、空提案、单卡升组与保留原文均不能写入',async t=>
   t.after(()=>s.close())
   await assert.rejects(s.run(editItem('item-1','改成三列','group')),{code:'NEEDS_CLARIFICATION'})
   await assert.rejects(s.run(editItem('item-1','保持原文，修改标题','deny')),{code:'OUT_OF_SCOPE'})
+  await assert.rejects(s.run(editItem('item-1','不要修改标题','negative')),{code:'OUT_OF_SCOPE'})
   assert.equal(responses.length,4)
   for(let i=0;i<4;i++){
     await assert.rejects(s.run(editItem('item-1','精简标题','bad'+i)),{code:i===3?'NEEDS_CLARIFICATION':'INVALID_OUTPUT'})

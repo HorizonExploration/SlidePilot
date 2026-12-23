@@ -1,13 +1,23 @@
 import {createHash} from 'node:crypto'
-import {reviewSchema,type DocumentV1,type ReviewReport,type FactBinding,type Task} from './protocol.ts'
+import {reviewSchema,requireValid,type DocumentV1,type ReviewReport,type FactBinding,type Task} from './protocol.ts'
 
 type Position=Pick<FactBinding,'slideId'|'blockId'|'itemId'|'field'>
 type Claim=Position & {text:string,context:string,sources:string[]}
 const hash=(value:string)=>'sha256:'+createHash('sha256').update(value).digest('hex')
-const metric=(s:string)=>s.match(/准确率|召回率|精确率|正确率|成功率|错误率|样本量|耗时|时延|延迟|用时|实验次数/)?.[0]??''
-const group=(s:string)=>/优化前|原耗时|原始耗时/.test(s)?'优化前':/优化后/.test(s)?'优化后':''
+const metrics=/准确率|召回率|精确率|正确率|成功率|错误率|样本量|耗时|时延|延迟|用时|实验次数/g
+const metric=(s:string)=>s.match(metrics)?.[0]??''
+const groups=/优化前|原(?:始)?耗时|优化后|对照组|实验组|控制组|处理组/g
 const infer=(unit:string)=>unit==='次'?'样本量':/^(毫秒|秒|ms|s)$/.test(unit)?'耗时':''
-const causal=/因为|所以|导致|归因|由于|得益于|证明了|显著提高|显著降低|因而|从而/
+const causal=/因为|所以|导致|归因|由于|得益于|证明了|显著|因而|从而|使(?!用)|带来|促成|提高到|提升至|降低到|下降至/
+
+export function validateBindings(doc:DocumentV1,bindings:FactBinding[]){
+  const sources=new Map(doc.deck.sources.map(s=>[s.sourceId,{text:s.text,hash:hash(s.text)}]))
+  for(const b of bindings){
+    const source=sources.get(b.sourceId)
+    requireValid(source?.hash===b.sourceHash&&source.text.slice(b.start,b.end)===b.literal,
+      'STALE_REVIEW','历史来源与证据区间不匹配，请重新核对来源')
+  }
+}
 
 // Offsets refer to the original UTF-16 string. Normalize only the captured value.
 function quantities(text:string,context=''){
@@ -16,9 +26,17 @@ function quantities(text:string,context=''){
   for(const m of text.matchAll(/([+\-＋－]?[0-9０-９]+(?:[.．][0-9０-９]+)?)(?:[ \t　]*(毫秒|秒|次|[%％]|ms\b|s\b))?/gu)){
     const start=m.index,end=start+m[0].length
     const prefix=text.slice(last,start).split(/[，,。；;\n]/u).at(-1)!
-    const unit=(m[2]??'').normalize('NFKC')
-    const name=metric(prefix)||metric(context)||infer(unit)
-    out.push({literal:m[0],value:m[1]!.normalize('NFKC'),unit,metric:name,group:group(prefix)||group(context),start,end})
+    // A trailing label belongs to this number only if the clause has no later number.
+    const tail=text.slice(end).split(/[，,。；;\n]/u,1)[0]!
+    const suffix=/[0-9０-９]/.test(tail)?'':tail
+    const labels=[context,prefix,suffix].join(' ')
+    const names=new Set(labels.match(metrics)??[])
+    const conditions=new Set((labels.match(groups)??[]).map(g=>g.startsWith('原')?'优化前':g))
+    const headerUnit=context.match(/[（(]\s*(毫秒|秒|次|[%％]|ms|s)\s*[）)]/)?.[1]?.normalize('NFKC')
+    const unit=m[2]?.normalize('NFKC')??headerUnit??''
+    const ambiguous=names.size>1||conditions.size>1||!!(headerUnit&&headerUnit!==unit)
+    out.push({literal:m[0],value:m[1]!.normalize('NFKC'),unit,metric:metric(labels)||infer(unit),
+      group:[...conditions][0]??'',start,end,ambiguous})
     last=end
   }
   return out
@@ -87,6 +105,10 @@ export function assessFacts(base:DocumentV1,next:DocumentV1,task:Task,draftId:st
     if(before.some(q=>q.unit)&&after.length<before.length)issue('needs_review','改写删除了已有实验数据')
     for(const [i,q] of after.entries()){
       const prev=before[i]
+      if(q.ambiguous){
+        issue('conflict','同一数据的上下文存在矛盾的指标、单位或实验组')
+        continue
+      }
       if(prev&&prev.unit&&(q.unit!==prev.unit||q.value!==prev.value||
         (prev.metric&&q.metric&&prev.metric!==q.metric)||(prev.group&&q.group&&prev.group!==q.group))){
         issue('conflict','原始实验数据、单位、指标或实验组发生变化')
@@ -94,7 +116,7 @@ export function assessFacts(base:DocumentV1,next:DocumentV1,task:Task,draftId:st
       }
       const same=refs.filter(v=>v.value===q.value)
       if(!q.unit&&!same.some(v=>v.unit)){
-        if(same.length||q.metric)issue('needs_review','无法确定数值单位')
+        if(q.metric||q.group||same.some(v=>v.metric))issue('needs_review','无法确定数值单位')
         continue
       }
       const matched=same.filter(v=>v.unit===q.unit&&(!q.metric||!v.metric||v.metric===q.metric)&&
@@ -103,8 +125,8 @@ export function assessFacts(base:DocumentV1,next:DocumentV1,task:Task,draftId:st
         issue(same.length?'conflict':'needs_review','数值与来源中的单位、指标或实验组不匹配')
         continue
       }
-      const fact=matched[0]!
-      if(matched.length!==1||!q.metric||!fact.metric||(q.group&&!fact.group)||
+      const {ambiguous,...fact}=matched[0]!
+      if(ambiguous||matched.length!==1||!q.metric||!fact.metric||(q.group&&!fact.group)||
         (old&&old.context!==claim.context&&metric(old.context)&&!metric(claim.context))){
         issue('needs_review','指标或实验组缺乏唯一证据')
         continue

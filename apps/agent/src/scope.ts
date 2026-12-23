@@ -9,7 +9,8 @@ const clarify=z.strictObject({clarify:z.literal(true)})
 // The model receives one field, never a list of siblings or an address to write.
 export async function proposeCardText(ask:Ask,instruction:string,slideTitle:string,
   card:{title:string,body:string},blockId:string,itemIndex:number):Promise<Operation[]>{
-  requireValid(!preservesText(instruction),'OUT_OF_SCOPE','要求保持原文时不能改写卡片')
+  const protectedField=/(?:不(?:要|许|得|用|能|需)?|勿|别|禁止|无需).{0,6}(?:改|动|写|编辑|替换)|(?:保留|保持).{0,5}(?:标题|正文)|(?:标题|正文).{0,4}(?:不变|保持原样)/u
+  requireValid(!preservesText(instruction)&&!protectedField.test(instruction),'OUT_OF_SCOPE','要求保持原文时不能改写卡片')
   requireValid(!/(?:[一二三两123]列|列数|加粗|整组|所有卡片|全部卡片)/u.test(instruction),
     'NEEDS_CLARIFICATION','是否要改为操作整个卡片组？')
   const title=/标题|题目|title/iu.test(instruction)
